@@ -362,8 +362,8 @@ export function createGreenhouseGame(root, options = {}) {
     keeperPageCenter() {
       const rect = canvas.getBoundingClientRect();
       return {
-        x: rect.left + (640 / CANVAS_WIDTH) * rect.width,
-        y: rect.top + (500 / CANVAS_HEIGHT) * rect.height,
+        x: rect.left + (490 / CANVAS_WIDTH) * rect.width,
+        y: rect.top + (430 / CANVAS_HEIGHT) * rect.height,
       };
     },
   };

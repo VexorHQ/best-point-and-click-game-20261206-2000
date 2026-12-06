@@ -13,6 +13,21 @@ export function drawKeeper(ctx, timeSeconds, reach) {
   const top = footY - KEEPER_HEIGHT + bob;
   const s = KEEPER_HEIGHT / 208; // scale, 1 at the tuned height
 
+  // The woven mat she stands on, under her boots — drawn first, so her
+  // feet and the mat ground her on the floor instead of a shadow floating
+  // somewhere below her.
+  ctx.save();
+  ctx.fillStyle = '#5a4a2e';
+  ctx.beginPath();
+  ctx.ellipse(footX, footY - 6, 80, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#8a7a54';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(footX, footY - 6, 66, 7, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
   ctx.save();
   ctx.translate(footX, top);
   ctx.scale(s, s);
@@ -73,89 +88,101 @@ export function drawKeeper(ctx, timeSeconds, reach) {
   ctx.moveTo(30, 66);
   ctx.lineTo(44, 74);
   ctx.stroke();
+  // Arms: bent at the elbow, hanging naturally at her sides — shoulder,
+  // elbow out, hand drifting back in — never straight vertical planks.
+  const armPath = (sx, ex, hx, hy) => {
+    ctx.beginPath();
+    ctx.moveTo(sx, 48);
+    ctx.lineTo(ex, 78);
+    ctx.lineTo(hx, hy);
+  };
   // Left arm, hanging at her side, soil glove.
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
   ctx.strokeStyle = '#7d5a3a';
   ctx.lineWidth = 15;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-36, 48);
-  ctx.lineTo(-42, 108);
+  armPath(-36, -47, -41, 110);
   ctx.stroke();
   ctx.strokeStyle = '#f3e6c8';
   ctx.lineWidth = 11;
-  ctx.beginPath();
-  ctx.moveTo(-36, 48);
-  ctx.lineTo(-42, 96);
+  armPath(-36, -47, -41, 110);
   ctx.stroke();
   // Right arm: at her side at rest, raised toward the orchid when reaching.
   const raise = reach * 52;
   ctx.strokeStyle = '#7d5a3a';
   ctx.lineWidth = 15;
-  ctx.beginPath();
-  ctx.moveTo(36, 48);
-  ctx.lineTo(44 - raise * 0.3, 108 - raise);
+  armPath(36, 47 - raise * 0.15, 41 - raise * 0.3, 110 - raise);
   ctx.stroke();
   ctx.strokeStyle = '#f3e6c8';
   ctx.lineWidth = 11;
-  ctx.beginPath();
-  ctx.moveTo(36, 48);
-  ctx.lineTo(44 - raise * 0.3, 96 - raise);
+  armPath(36, 47 - raise * 0.15, 41 - raise * 0.3, 110 - raise);
   ctx.stroke();
-  // Gloved hands: brick-red work gloves with a dark outline, so the hands
-  // read clearly against the green apron, the cream shirt and her skin.
-  ctx.fillStyle = '#b03a1a';
-  ctx.strokeStyle = '#5e1f0e';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(-42, 112, 7.5, 0, Math.PI * 2);
-  ctx.arc(44 - raise * 0.3, 112 - raise, 7.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  // A pale cuff line where each glove meets the sleeve.
-  ctx.strokeStyle = 'rgba(243,230,200,0.85)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-48, 106);
-  ctx.lineTo(-36, 106);
-  ctx.moveTo(38 - raise * 0.3, 106 - raise);
-  ctx.lineTo(50 - raise * 0.3, 106 - raise);
-  ctx.stroke();
-  // Neck and head.
+  // Gloved hands: brick-red work mitts with a thumb, a finger seam and a
+  // pale cuff — a hand shape, not a red dot.
+  const drawGlove = (gx, gy) => {
+    ctx.fillStyle = '#b03a1a';
+    ctx.strokeStyle = '#5e1f0e';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(gx, gy, 9, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(gx - 8, gy + 2, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(94,31,14,0.7)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(gx - 4, gy + 8);
+    ctx.lineTo(gx - 4, gy - 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(243,230,200,0.9)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(gx - 8, gy - 9);
+    ctx.lineTo(gx + 8, gy - 9);
+    ctx.stroke();
+  };
+  drawGlove(-41, 112);
+  drawGlove(41 - raise * 0.3, 112 - raise);
+  // Neck and head: the head is smaller against the body now (14 against
+  // a 224-tall figure), so she reads as an adult, not a doll.
   ctx.fillStyle = PALETTE.keeperSkin;
-  ctx.fillRect(-9, 18, 18, 18);
+  ctx.fillRect(-7, 16, 14, 16);
   ctx.beginPath();
-  ctx.arc(0, 6, 17, 0, Math.PI * 2);
+  ctx.arc(0, 6, 14, 0, Math.PI * 2);
   ctx.fill();
   // Ears.
   ctx.beginPath();
-  ctx.arc(-17, 6, 4, 0, Math.PI * 2);
-  ctx.arc(17, 6, 4, 0, Math.PI * 2);
+  ctx.arc(-14, 6, 3.5, 0, Math.PI * 2);
+  ctx.arc(14, 6, 3.5, 0, Math.PI * 2);
   ctx.fill();
   // Hair: dark bun with a wooden pin.
   ctx.fillStyle = '#2e1e12';
   ctx.beginPath();
-  ctx.arc(0, -6, 18, Math.PI, 0);
+  ctx.arc(0, -5, 15, Math.PI, 0);
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(0, -18, 9, 0, Math.PI * 2);
+  ctx.arc(0, -16, 8, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#a8875a';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(-10, -20);
-  ctx.lineTo(10, -16);
+  ctx.moveTo(-9, -18);
+  ctx.lineTo(9, -14);
   ctx.stroke();
   // Eyes, looking up toward the orchid.
   ctx.fillStyle = '#1d2733';
   ctx.beginPath();
-  ctx.arc(-6, 2, 2, 0, Math.PI * 2);
-  ctx.arc(6, 2, 2, 0, Math.PI * 2);
+  ctx.arc(-5, 2, 1.8, 0, Math.PI * 2);
+  ctx.arc(5, 2, 1.8, 0, Math.PI * 2);
   ctx.fill();
   // Soft smile.
   ctx.strokeStyle = 'rgba(0,0,0,0.4)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.arc(0, 9, 5, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.arc(0, 8, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
   ctx.stroke();
   // A small leaf pin on her apron strap.
   ctx.fillStyle = PALETTE.leafLight;
@@ -168,11 +195,11 @@ export function drawKeeper(ctx, timeSeconds, reach) {
   ctx.lineWidth = 2.5;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(-6, -8, 17, Math.PI * 0.75, Math.PI * 1.35);
+  ctx.arc(-5, -7, 14, Math.PI * 0.75, Math.PI * 1.35);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(-42, 42);
-  ctx.quadraticCurveTo(-46, 66, -40, 92);
+  ctx.moveTo(-44, 44);
+  ctx.quadraticCurveTo(-53, 74, -47, 104);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(-40, 70);
@@ -181,8 +208,8 @@ export function drawKeeper(ctx, timeSeconds, reach) {
   ctx.strokeStyle = 'rgba(244,232,194,0.28)';
   ctx.lineWidth = 6;
   ctx.beginPath();
-  ctx.moveTo(-38, 44);
-  ctx.quadraticCurveTo(-42, 70, -38, 96);
+  ctx.moveTo(-44, 46);
+  ctx.quadraticCurveTo(-50, 72, -46, 100);
   ctx.stroke();
 
   ctx.restore();

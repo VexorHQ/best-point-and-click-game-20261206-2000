@@ -15,8 +15,9 @@ export const HOTSPOTS = {
     hint: 'Kelopak mulai menutup, tanah kering di potnya',
     geometry: HOTSPOT_GEOMETRY.orchid,
     // The table under the orchid answers as the orchid too: a player
-    // clicking the table means the flower, not the wall behind it.
-    extra: { kind: 'rect', x: 572, y: 300, w: 136, h: 172 },
+    // clicking the table means the flower, not the wall behind it. The
+    // rect covers the table top plate and panel, pot rim included.
+    extra: { kind: 'rect', x: 540, y: 356, w: 200, h: 160 },
     badge: HOTSPOT_BADGE.orchid,
     cursorVerb: 'Periksa anggrek',
   },
@@ -42,7 +43,7 @@ export const HOTSPOTS = {
 
 // The botanist herself is clickable for a line of memory, but she is not a
 // hotspot: no badge, no number, no puzzle effect.
-export const KEEPER_CLICK = { x: 596, y: 396, w: 88, h: 208 };
+export const KEEPER_CLICK = { x: 442, y: 316, w: 96, h: 224 };
 
 // True when the canvas point (x, y) lands inside the hotspot's shape,
 // counting an extra rect when the hotspot has one (the orchid's table).

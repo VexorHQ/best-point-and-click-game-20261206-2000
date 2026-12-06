@@ -45,24 +45,30 @@ export const PALETTE = {
 };
 
 // Hotspot geometry, in canvas pixels. The clickable shape matches the shape
-// the player sees: a circle for the orchid on its table, rectangles for the
-// seed rack and the rain tank.
+// the player sees: a tight circle around the orchid's bud (never covering
+// the flower), rectangles for the seed rack and the rain tank. The dialogue
+// plate covers the canvas below y=568, so every hotspot sits above it.
 export const HOTSPOT_GEOMETRY = {
-  orchid: { kind: 'circle', cx: 640, cy: 196, r: 108 },
-  rack: { kind: 'rect', x: 88, y: 452, w: 320, h: 112 },
-  tank: { kind: 'rect', x: 872, y: 440, w: 320, h: 124 },
+  orchid: { kind: 'circle', cx: 640, cy: 196, r: 52 },
+  rack: { kind: 'rect', x: 88, y: 296, w: 320, h: 244 },
+  tank: { kind: 'rect', x: 872, y: 396, w: 320, h: 140 },
 };
 
-// Where the numbered badge for each hotspot sits on the canvas.
+// Where the numbered badge for each hotspot sits on the canvas. The tank
+// badge straddles the tank's top edge, hanging from the brass ring drawn
+// on the lid, so it never floats on the wall above the tank.
 export const HOTSPOT_BADGE = {
   orchid: { x: 640, y: 66 },
   rack: { x: 120, y: 440 },
-  tank: { x: 1160, y: 428 },
+  tank: { x: 1152, y: 412 },
 };
 
 // Where the botanist stands, in canvas pixels (feet on the stone floor).
-export const KEEPER_FOOT = { x: 640, y: 604 };
-export const KEEPER_HEIGHT = 208;
+// She stands to the left of the orchid table — clear of the table panel,
+// the seed rack and the window — with her boots and the woven mat fully
+// above the dialogue plate.
+export const KEEPER_FOOT = { x: 490, y: 540 };
+export const KEEPER_HEIGHT = 224;
 
 // The bloom as it opens, before and after the roof opens to the moon.
 // Home is the closed bud; opened is the flower in full bloom, glowing.
@@ -71,11 +77,14 @@ export const BLOOM_OPENED = { x: 640, y: 196, angle: 0 };
 
 // Where the filled watering can stands on the floor beside the tank, once
 // the player has filled it: a visible change in the room, not just the strip.
-export const FLOOR_CAN = { x: 828, y: 500, w: 56, h: 64 };
+// Its base and shadow sit on the stone floor, clear of the tank's hotspot
+// and fully above the dialogue plate.
+export const FLOOR_CAN = { x: 812, y: 476, w: 56, h: 64 };
 
-// Where the fertilizer granules and the water show in the orchid's pot.
-export const POT_FERTILIZER = { x: 640, y: 304 };
-export const POT_WATER = { x: 640, y: 304 };
+// Where the fertilizer granules and the water show in the orchid's pot:
+// on the soil, with the pot sitting on the table below the window.
+export const POT_FERTILIZER = { x: 640, y: 358 };
+export const POT_WATER = { x: 640, y: 358 };
 
 // Rain on the glass roof: how many drops, how fast they fall.
 export const RAIN_DROPS = 90;

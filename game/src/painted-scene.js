@@ -157,33 +157,83 @@ function paintGarden(ctx) {
   g.addColorStop(1, PALETTE.gardenDeep);
   ctx.fillStyle = g;
   ctx.fillRect(WINDOW_ARCH.x, gardenTop, WINDOW_ARCH.w, WINDOW_ARCH.y + WINDOW_ARCH.h - gardenTop);
-  // Moonlit path through the garden.
-  ctx.fillStyle = 'rgba(244,232,194,0.14)';
-  for (let i = 0; i < 5; i++) {
-    const w = 26 + i * 14;
-    ctx.fillRect(862 - w / 2, gardenTop + 8 + i * 16, w, 5);
-  }
-  // Dark garden trees, left and right of the path.
-  ctx.fillStyle = '#0a1f16';
+  // Layered mountains, far ridge first: smooth peaks with a moonlit top
+  // edge, so the range reads as distance, not flat triangles.
+  const far = ctx.createLinearGradient(0, 282, 0, 360);
+  far.addColorStop(0, '#2e5a44');
+  far.addColorStop(1, '#16301f');
+  ctx.fillStyle = far;
   ctx.beginPath();
-  ctx.moveTo(400, 360);
-  ctx.lineTo(428, 286);
-  ctx.lineTo(452, 320);
-  ctx.lineTo(472, 296);
-  ctx.lineTo(490, 360);
+  ctx.moveTo(360, 360);
+  ctx.lineTo(360, 322);
+  ctx.quadraticCurveTo(400, 296, 440, 308);
+  ctx.quadraticCurveTo(480, 288, 530, 302);
+  ctx.quadraticCurveTo(580, 282, 630, 300);
+  ctx.quadraticCurveTo(680, 290, 730, 304);
+  ctx.quadraticCurveTo(780, 284, 830, 300);
+  ctx.quadraticCurveTo(870, 292, 920, 312);
+  ctx.lineTo(920, 360);
   ctx.closePath();
   ctx.fill();
+  // Moonlit edge along the far ridge.
+  ctx.strokeStyle = 'rgba(244,232,194,0.3)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(884, 360);
-  ctx.lineTo(906, 296);
-  ctx.lineTo(928, 322);
-  ctx.lineTo(946, 300);
-  ctx.lineTo(962, 360);
+  ctx.moveTo(360, 322);
+  ctx.quadraticCurveTo(400, 296, 440, 308);
+  ctx.quadraticCurveTo(480, 288, 530, 302);
+  ctx.quadraticCurveTo(580, 282, 630, 300);
+  ctx.quadraticCurveTo(680, 290, 730, 304);
+  ctx.quadraticCurveTo(780, 284, 830, 300);
+  ctx.quadraticCurveTo(870, 292, 920, 312);
+  ctx.stroke();
+  // Near ridge, darker and lower, in front of the far one.
+  ctx.fillStyle = '#0d2118';
+  ctx.beginPath();
+  ctx.moveTo(360, 360);
+  ctx.lineTo(360, 340);
+  ctx.quadraticCurveTo(420, 322, 480, 334);
+  ctx.quadraticCurveTo(540, 318, 600, 332);
+  ctx.quadraticCurveTo(660, 320, 720, 334);
+  ctx.quadraticCurveTo(800, 322, 860, 336);
+  ctx.quadraticCurveTo(900, 328, 920, 338);
+  ctx.lineTo(920, 360);
   ctx.closePath();
+  ctx.fill();
+  // Pine silhouettes at the foot of the near ridge, layered branches with
+  // a faint moonlit left edge — trees, not bare triangles.
+  for (const [px, py, ph] of [[428, 356, 30], [508, 352, 24], [878, 354, 28]]) {
+    ctx.fillStyle = '#081a12';
+    ctx.beginPath();
+    ctx.moveTo(px, py - ph);
+    ctx.lineTo(px - ph * 0.42, py - ph * 0.45);
+    ctx.lineTo(px + ph * 0.42, py - ph * 0.45);
+    ctx.closePath();
+    ctx.moveTo(px, py - ph * 0.72);
+    ctx.lineTo(px - ph * 0.32, py - ph * 0.22);
+    ctx.lineTo(px + ph * 0.32, py - ph * 0.22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(px - 1.5, py - ph * 0.22, 3, ph * 0.22);
+    ctx.strokeStyle = 'rgba(244,232,194,0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(px - 1, py - ph);
+    ctx.lineTo(px - ph * 0.4, py - ph * 0.46);
+    ctx.stroke();
+  }
+  // A soft pool of moonlight on the garden ground, under the moon — a
+  // glow, not steps: the old stacked bars read as a floating staircase.
+  const pool = ctx.createRadialGradient(840, 344, 6, 840, 344, 120);
+  pool.addColorStop(0, 'rgba(244,232,194,0.12)');
+  pool.addColorStop(1, 'rgba(244,232,194,0)');
+  ctx.fillStyle = pool;
+  ctx.beginPath();
+  ctx.ellipse(840, 344, 120, 20, 0, 0, Math.PI * 2);
   ctx.fill();
   // Fireflies over the garden.
   ctx.fillStyle = 'rgba(255,217,122,0.7)';
-  for (const [fx, fy] of [[520, 300], [700, 320], [820, 290], [880, 330]]) {
+  for (const [fx, fy] of [[520, 330], [700, 342], [820, 322], [880, 344]]) {
     ctx.beginPath();
     ctx.arc(fx, fy, 2.5, 0, Math.PI * 2);
     ctx.fill();
@@ -212,6 +262,13 @@ function paintGlassFrame(ctx) {
   ctx.moveTo(WINDOW_ARCH.x, 252);
   ctx.lineTo(WINDOW_ARCH.x + WINDOW_ARCH.w, 252);
   ctx.stroke();
+  // Windowsill: a ledge under the glass that separates the window from
+  // the wall below, so the orchid table reads as standing in front of
+  // the wall, not glued to the glass.
+  ctx.fillStyle = PALETTE.brassDark;
+  ctx.fillRect(348, 360, 584, 10);
+  ctx.fillStyle = 'rgba(255,220,170,0.25)';
+  ctx.fillRect(348, 360, 584, 2);
   // Arched top: a copper arc over the glass, with the roof vent seam.
   ctx.strokeStyle = PALETTE.brass;
   ctx.lineWidth = 8;
@@ -227,56 +284,58 @@ function paintGlassFrame(ctx) {
 }
 
 function paintFloor(ctx) {
-  const g = ctx.createLinearGradient(0, 560, 0, CANVAS_HEIGHT);
+  // The stone floor starts at y=520: the wall/floor junction is a clear
+  // horizontal line, and the whole band down to the dialogue plate (568)
+  // stays visible, so every object's feet and contact shadow can be seen.
+  const floorTop = 520;
+  const g = ctx.createLinearGradient(0, floorTop, 0, CANVAS_HEIGHT);
   g.addColorStop(0, '#3a3226');
   g.addColorStop(1, '#241c12');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 560, CANVAS_WIDTH, CANVAS_HEIGHT - 560);
-  // Stone tiles.
+  ctx.fillRect(0, floorTop, CANVAS_WIDTH, CANVAS_HEIGHT - floorTop);
+  // Wall/floor junction: a pale edge over a dark seam, unmistakable.
+  ctx.fillStyle = 'rgba(232,220,190,0.28)';
+  ctx.fillRect(0, floorTop, CANVAS_WIDTH, 3);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(0, floorTop + 3, CANVAS_WIDTH, 2);
+  // Stone tiles, staggered joints.
   ctx.strokeStyle = 'rgba(0,0,0,0.35)';
   ctx.lineWidth = 2;
-  for (let y = 586; y < CANVAS_HEIGHT; y += 34) {
+  for (const y of [542, 564]) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(CANVAS_WIDTH, y);
     ctx.stroke();
   }
-  for (let x = 64; x < CANVAS_WIDTH; x += 128) {
+  for (let i = 0; i < 10; i++) {
+    const x = 64 + i * 128 + (i % 2 === 0 ? 0 : 64);
     ctx.beginPath();
-    ctx.moveTo(x, 560);
-    ctx.lineTo(x, CANVAS_HEIGHT);
+    ctx.moveTo(x, floorTop);
+    ctx.lineTo(x, 564);
     ctx.stroke();
   }
-  // A woven mat under the botanist.
-  ctx.fillStyle = '#5a4a2e';
-  ctx.beginPath();
-  ctx.ellipse(640, 636, 150, 26, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#8a7a54';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.ellipse(640, 636, 132, 19, 0, 0, Math.PI * 2);
-  ctx.stroke();
 }
 
 function paintOrchidTable(ctx) {
-  // Wooden table under the orchid.
-  const g = ctx.createLinearGradient(560, 300, 720, 300);
+  // Wooden table under the orchid, standing on the stone floor below the
+  // window: the top plate sits just under the windowsill, so the pot
+  // clearly stands on the table in front of the wall, never on the glass.
+  const g = ctx.createLinearGradient(560, 376, 720, 376);
   g.addColorStop(0, PALETTE.woodDark);
   g.addColorStop(0.5, PALETTE.woodLight);
   g.addColorStop(1, PALETTE.woodDark);
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.moveTo(576, 304);
-  ctx.lineTo(704, 304);
-  ctx.lineTo(688, 470);
-  ctx.lineTo(592, 470);
+  ctx.moveTo(560, 376);
+  ctx.lineTo(720, 376);
+  ctx.lineTo(688, 516);
+  ctx.lineTo(592, 516);
   ctx.closePath();
   ctx.fill();
   // Wood grain on the front panel: faint wavy vertical fibres following
   // the panel's taper, plus two plank seams, a dark edge trim and a small
   // brass leaf inlay — the panel no longer reads as a flat slab.
-  const panelEdge = (t) => [576 + t * 16, 704 - t * 16];
+  const panelEdge = (t) => [560 + t * 32, 720 - t * 32];
   ctx.strokeStyle = 'rgba(0,0,0,0.14)';
   ctx.lineWidth = 1;
   for (const f of [0.18, 0.34, 0.5, 0.66, 0.82]) {
@@ -285,8 +344,8 @@ function paintOrchidTable(ctx) {
     const x0 = lx0 + f * (rx0 - lx0);
     const x1 = lx1 + f * (rx1 - lx1);
     ctx.beginPath();
-    ctx.moveTo(x0, 308);
-    ctx.quadraticCurveTo(x0 + 4, 388, x1, 466);
+    ctx.moveTo(x0, 380);
+    ctx.quadraticCurveTo(x0 + 4, 448, x1, 512);
     ctx.stroke();
   }
   ctx.strokeStyle = 'rgba(255,220,170,0.07)';
@@ -297,8 +356,8 @@ function paintOrchidTable(ctx) {
     const x0 = lx0 + f * (rx0 - lx0);
     const x1 = lx1 + f * (rx1 - lx1);
     ctx.beginPath();
-    ctx.moveTo(x0, 308);
-    ctx.quadraticCurveTo(x0 - 3, 388, x1, 466);
+    ctx.moveTo(x0, 380);
+    ctx.quadraticCurveTo(x0 - 3, 448, x1, 512);
     ctx.stroke();
   }
   // Plank seams across the panel, following the taper.
@@ -307,69 +366,85 @@ function paintOrchidTable(ctx) {
   for (const t of [0.36, 0.68]) {
     const [lx, rx] = panelEdge(t);
     ctx.beginPath();
-    ctx.moveTo(lx, 308 + t * 158);
-    ctx.lineTo(rx, 308 + t * 158);
+    ctx.moveTo(lx, 376 + t * 140);
+    ctx.lineTo(rx, 376 + t * 140);
     ctx.stroke();
   }
   // Dark edge trim down both sides of the panel.
   ctx.strokeStyle = 'rgba(0,0,0,0.35)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(576, 304);
-  ctx.lineTo(592, 470);
-  ctx.moveTo(704, 304);
-  ctx.lineTo(688, 470);
+  ctx.moveTo(560, 376);
+  ctx.lineTo(592, 516);
+  ctx.moveTo(720, 376);
+  ctx.lineTo(688, 516);
   ctx.stroke();
   // Small brass leaf inlay in the centre of the panel.
   ctx.fillStyle = PALETTE.brass;
   ctx.beginPath();
-  ctx.ellipse(640, 390, 5, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(640, 446, 5, 9, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = 'rgba(0,0,0,0.4)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(640, 382);
-  ctx.lineTo(640, 398);
+  ctx.moveTo(640, 438);
+  ctx.lineTo(640, 454);
   ctx.stroke();
   // Rivets down the table front.
   ctx.fillStyle = '#3a2a16';
-  for (const y of [330, 372, 414]) {
+  for (const y of [398, 434, 470]) {
     ctx.beginPath();
     ctx.arc(600, y, 4, 0, Math.PI * 2);
     ctx.arc(680, y, 4, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Table top plate.
+  // Contact shadow where the table meets the floor.
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(640, 518, 95, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Table top plate, with a pale top edge so the surface reads as a
+  // surface, not a line.
   ctx.fillStyle = PALETTE.woodDark;
-  ctx.fillRect(560, 296, 160, 12);
-  // The terracotta pot.
+  ctx.fillRect(540, 364, 200, 12);
+  ctx.fillStyle = 'rgba(255,220,170,0.18)';
+  ctx.fillRect(540, 364, 200, 3);
+  // Soft shadow of the pot on the tabletop, so the pot sits on the wood.
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(640, 366, 42, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // The terracotta pot, rim on the tabletop, body in front of the panel.
   ctx.fillStyle = '#a85c38';
   ctx.beginPath();
-  ctx.moveTo(612, 296);
-  ctx.lineTo(668, 296);
-  ctx.lineTo(660, 330);
-  ctx.lineTo(620, 330);
+  ctx.moveTo(612, 366);
+  ctx.lineTo(668, 366);
+  ctx.lineTo(660, 400);
+  ctx.lineTo(620, 400);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#8a4a2e';
-  ctx.fillRect(606, 290, 68, 10);
+  ctx.fillRect(606, 356, 68, 10);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(606, 356, 68, 3);
   // Soil in the pot.
   ctx.fillStyle = '#2e2114';
   ctx.beginPath();
-  ctx.ellipse(640, 292, 30, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(640, 358, 30, 6, 0, 0, Math.PI * 2);
   ctx.fill();
-  // The stem, rising from the pot to the flower head.
+  // The stem, rising from the pot to the flower head. It starts below the
+  // window, so only the stem — never the pot — stands against the glass.
   ctx.strokeStyle = PALETTE.leafDark;
   ctx.lineWidth = 6;
   ctx.beginPath();
-  ctx.moveTo(640, 292);
-  ctx.quadraticCurveTo(632, 250, 640, 216);
+  ctx.moveTo(640, 358);
+  ctx.quadraticCurveTo(632, 290, 640, 216);
   ctx.stroke();
   // Leaves along the stem.
   ctx.fillStyle = PALETTE.leaf;
   ctx.beginPath();
-  ctx.ellipse(622, 262, 16, 7, -0.5, 0, Math.PI * 2);
-  ctx.ellipse(658, 244, 16, 7, 0.5, 0, Math.PI * 2);
+  ctx.ellipse(622, 332, 16, 7, -0.5, 0, Math.PI * 2);
+  ctx.ellipse(658, 314, 16, 7, 0.5, 0, Math.PI * 2);
   ctx.fill();
   // The closed bud: dull, drooping petals, the flower waiting.
   ctx.fillStyle = '#7d5a7d';
@@ -390,22 +465,30 @@ function paintOrchidTable(ctx) {
 }
 
 function paintSeedRack(ctx) {
-  // Wooden shelves, raised so the fertilizer bottle reads above the
-  // dialogue plate.
+  // Wooden rack on the left wall, standing on the stone floor: table
+  // board, two shelf boards above it, legs down to the floor line — every
+  // board and leg fully above the dialogue plate.
   ctx.fillStyle = PALETTE.wood;
-  ctx.fillRect(88, 496, 320, 18);
+  ctx.fillRect(88, 470, 320, 18);
   ctx.fillStyle = PALETTE.woodDark;
-  ctx.fillRect(100, 514, 16, 74);
-  ctx.fillRect(380, 514, 16, 74);
+  ctx.fillRect(100, 488, 16, 52);
+  ctx.fillRect(380, 488, 16, 52);
+  // Contact shadow under the rack legs.
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(248, 542, 150, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
   // Two shelf boards above the table.
   ctx.fillStyle = PALETTE.woodLight;
-  ctx.fillRect(96, 452, 304, 10);
-  ctx.fillRect(96, 408, 304, 10);
+  ctx.fillRect(96, 424, 304, 10);
+  ctx.fillRect(96, 378, 304, 10);
   // Seed packets on the shelves: small paper envelopes with leaf marks.
+  // Top row sits on the top board, middle row on the middle board — no
+  // packet is cut off or hidden behind another board.
   const packets = [
-    [110, 424, '#e8d9b0'], [160, 424, '#c8d8a8'], [210, 424, '#e8c8a8'],
-    [260, 424, '#d8c8e8'], [310, 424, '#c8e8d8'],
-    [120, 468, '#d8c8a8'], [170, 468, '#e8d9b0'], [270, 468, '#c8d8a8'],
+    [110, 352, '#e8d9b0'], [160, 352, '#c8d8a8'], [210, 352, '#e8c8a8'],
+    [260, 352, '#d8c8e8'], [310, 352, '#c8e8d8'],
+    [120, 398, '#d8c8a8'], [170, 398, '#e8d9b0'], [270, 398, '#c8d8a8'],
   ];
   for (const [px, py, col] of packets) {
     ctx.fillStyle = col;
@@ -418,110 +501,129 @@ function paintSeedRack(ctx) {
     ctx.ellipse(px + 17, py + 13, 5, 8, 0.4, 0, Math.PI * 2);
     ctx.fill();
   }
-  // A small watering can and a trowel on the table.
+  // A small watering can and a trowel on the table, both whole and clear
+  // of the packets above them.
   ctx.fillStyle = '#3a3f45';
-  ctx.fillRect(330, 472, 44, 24);
-  ctx.fillRect(368, 478, 18, 6);
+  ctx.fillRect(330, 446, 44, 24);
+  ctx.fillRect(368, 452, 18, 6);
   ctx.fillStyle = '#7d2e2a';
   ctx.beginPath();
-  ctx.moveTo(120, 496);
-  ctx.lineTo(150, 480);
-  ctx.lineTo(176, 496);
+  ctx.moveTo(120, 470);
+  ctx.lineTo(150, 454);
+  ctx.lineTo(176, 470);
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = '#9aa2ab';
   ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(200, 484);
-  ctx.lineTo(226, 496);
+  ctx.moveTo(200, 458);
+  ctx.lineTo(226, 470);
   ctx.stroke();
-  // A wall chart above the rack: the orchid's yearly cycle.
+  // A wall chart above the rack: the orchid's yearly cycle, pinned to
+  // the wall with a brass pin.
   ctx.fillStyle = '#e8dcc0';
-  ctx.fillRect(120, 392, 120, 52);
+  ctx.fillRect(96, 296, 120, 52);
   ctx.strokeStyle = PALETTE.brassDark;
   ctx.lineWidth = 3;
-  ctx.strokeRect(120, 392, 120, 52);
+  ctx.strokeRect(96, 296, 120, 52);
   ctx.strokeStyle = '#5a4a30';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(132, 432);
-  ctx.quadraticCurveTo(170, 402, 210, 428);
-  ctx.quadraticCurveTo(222, 436, 230, 420);
+  ctx.moveTo(108, 336);
+  ctx.quadraticCurveTo(146, 306, 186, 332);
+  ctx.quadraticCurveTo(198, 340, 206, 324);
   ctx.stroke();
   ctx.fillStyle = '#5a4a30';
   ctx.font = '11px Georgia, serif';
-  ctx.fillText('SIKLUS ANGGREK', 132, 408);
-  // A handwritten note pinned beside the chart: why this is the last one.
+  ctx.fillText('SIKLUS ANGGREK', 108, 312);
+  ctx.fillStyle = PALETTE.brass;
+  ctx.beginPath();
+  ctx.arc(156, 300, 4, 0, Math.PI * 2);
+  ctx.fill();
+  // A handwritten note pinned beside the chart — on the wall, clear of
+  // the chart, the packets and the window frame, so nothing overlaps.
   ctx.fillStyle = '#efe3c0';
-  ctx.fillRect(250, 392, 150, 30);
+  ctx.fillRect(224, 296, 128, 32);
   ctx.strokeStyle = PALETTE.brassDark;
   ctx.lineWidth = 2;
-  ctx.strokeRect(250, 392, 150, 30);
+  ctx.strokeRect(224, 296, 128, 32);
   ctx.fillStyle = '#5a2e2e';
-  ctx.font = 'italic 10px Georgia, serif';
-  ctx.fillText('Anggrek terakhir di kota.', 256, 404);
-  ctx.fillText('Yang lain mati saat kemarau.', 256, 416);
+  ctx.font = 'italic 8px Georgia, serif';
+  ctx.fillText('Anggrek terakhir di kota.', 230, 307);
+  ctx.fillText('Yang lain mati saat kemarau.', 230, 319);
+  ctx.fillStyle = PALETTE.brass;
+  ctx.beginPath();
+  ctx.arc(288, 300, 3.5, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function paintRainTank(ctx) {
-  // Rainwater tank: copper-green body.
+  // Rainwater tank: copper-green body, raised and shortened so the whole
+  // tank — feet, tap, drip tray and puddle included — sits on the stone
+  // floor above the dialogue plate.
   const g = ctx.createLinearGradient(872, 0, 1192, 0);
   g.addColorStop(0, '#2e5a44');
   g.addColorStop(0.5, '#4a7d5a');
   g.addColorStop(1, '#24503a');
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.roundRect(892, 440, 260, 150, 18);
+  ctx.roundRect(892, 400, 260, 120, 18);
   ctx.fill();
   ctx.strokeStyle = PALETTE.brassDark;
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.roundRect(892, 440, 260, 150, 18);
+  ctx.roundRect(892, 400, 260, 120, 18);
   ctx.stroke();
   // Bands around the tank.
   ctx.strokeStyle = 'rgba(20,40,25,0.6)';
   ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(892, 486);
-  ctx.lineTo(1152, 486);
-  ctx.moveTo(892, 544);
-  ctx.lineTo(1152, 544);
+  ctx.moveTo(892, 440);
+  ctx.lineTo(1152, 440);
+  ctx.moveTo(892, 480);
+  ctx.lineTo(1152, 480);
   ctx.stroke();
   // Water level window on the tank.
   ctx.fillStyle = 'rgba(168,216,240,0.5)';
   ctx.beginPath();
-  ctx.roundRect(920, 470, 18, 90, 6);
+  ctx.roundRect(920, 425, 18, 70, 6);
   ctx.fill();
   // Tap at the front, with a drip tray.
   ctx.fillStyle = PALETTE.brass;
-  ctx.fillRect(1000, 590, 44, 12);
+  ctx.fillRect(1000, 512, 44, 12);
   ctx.beginPath();
-  ctx.arc(1022, 606, 7, 0, Math.PI * 2);
+  ctx.arc(1022, 528, 7, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#3a2a16';
-  ctx.fillRect(990, 606, 64, 8);
+  ctx.fillRect(990, 528, 64, 8);
+  // Short feet under the tank, so it stands on the floor, not on air.
+  ctx.fillStyle = '#1d3a2f';
+  ctx.fillRect(916, 520, 20, 14);
+  ctx.fillRect(1112, 520, 14, 14);
   // Hose coiled on the tank's side.
   ctx.strokeStyle = '#2e2114';
   ctx.lineWidth = 7;
   ctx.beginPath();
-  ctx.arc(1120, 470, 20, 0, Math.PI * 2);
+  ctx.arc(1120, 440, 20, 0, Math.PI * 2);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(1120, 470, 12, 0, Math.PI * 2);
+  ctx.arc(1120, 440, 12, 0, Math.PI * 2);
   ctx.stroke();
-  // Water puddle on the floor.
+  // Contact shadow under the tank, then the water puddle on the floor.
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(1022, 536, 120, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = 'rgba(60,120,160,0.35)';
   ctx.beginPath();
-  ctx.ellipse(1022, 622, 74, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(1022, 542, 74, 8, 0, 0, Math.PI * 2);
   ctx.fill();
-  // A rope coil on the wall above the tank.
-  ctx.strokeStyle = '#a8875a';
-  ctx.lineWidth = 6;
+  // A brass ring on the tank's top edge: the hotspot badge hangs from
+  // it, so the marker is attached to the tank, never floating on the wall.
+  ctx.strokeStyle = PALETTE.brass;
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(1140, 408, 22, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(1140, 408, 14, 0, Math.PI * 2);
+  ctx.arc(1152, 398, 6, 0, Math.PI * 2);
   ctx.stroke();
 }
 
@@ -629,21 +731,22 @@ export function createPaintedBackdrop(seed) {
 export function drawShelfFertilizer(ctx, hasFertilizer) {
   if (hasFertilizer) return;
   ctx.save();
-  // Green bottle with a cap and a cream label, on the middle shelf.
+  // Green bottle with a cap and a cream label, standing on the rack's
+  // table board, in front of the middle shelf.
   ctx.fillStyle = '#2c5a44';
-  ctx.fillRect(229, 446, 12, 8);
+  ctx.fillRect(229, 420, 12, 8);
   ctx.fillStyle = '#4a7d3a';
   ctx.strokeStyle = '#2c5a44';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(223, 454, 24, 40, 5);
+  ctx.roundRect(223, 428, 24, 40, 5);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#f3e6c8';
-  ctx.fillRect(226, 468, 18, 12);
+  ctx.fillRect(226, 442, 18, 12);
   ctx.fillStyle = '#4a7d3a';
   ctx.beginPath();
-  ctx.ellipse(235, 474, 4, 6, 0.5, 0, Math.PI * 2);
+  ctx.ellipse(235, 448, 4, 6, 0.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -653,12 +756,14 @@ export function drawShelfFertilizer(ctx, hasFertilizer) {
 // inventory strip uses, so the two always agree.
 export function drawFloorWateringCan(ctx, canFull) {
   if (!canFull) return;
-  drawWateringCanIcon(ctx, FLOOR_CAN.x, FLOOR_CAN.y, FLOOR_CAN.w, FLOOR_CAN.h, true);
-  // A soft shadow under the can so it sits on the stone floor.
+  // The shadow goes down first, so it grounds the can instead of
+  // painting over its base: the can stands on the stone floor beside
+  // the tank, its base and shadow both visible above the dialogue plate.
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath();
   ctx.ellipse(FLOOR_CAN.x + FLOOR_CAN.w / 2, FLOOR_CAN.y + FLOOR_CAN.h - 2, 30, 6, 0, 0, Math.PI * 2);
   ctx.fill();
+  drawWateringCanIcon(ctx, FLOOR_CAN.x, FLOOR_CAN.y, FLOOR_CAN.w, FLOOR_CAN.h, true);
 }
 
 // The fertilizer granules and the water, seen in the orchid's pot: the
@@ -679,9 +784,9 @@ export function drawOrchidFertilizerAndWater(ctx, fertilizerApplied, watered) {
   }
   if (fertilizerApplied) {
     ctx.fillStyle = '#8a6b3a';
-    for (const [gx, gy] of [[624, 300], [636, 306], [650, 300], [644, 310], [630, 312]]) {
+    for (const [ox, oy] of [[-16, -4], [-4, 2], [10, -4], [4, 6], [-10, 8]]) {
       ctx.beginPath();
-      ctx.arc(gx, gy, 3, 0, Math.PI * 2);
+      ctx.arc(POT_FERTILIZER.x + ox, POT_FERTILIZER.y + oy, 3, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -757,22 +862,47 @@ export function drawBloom(ctx, endingProgress) {
 
 // A soft moonbeam from the moon down to the orchid, so the flower is the
 // room's focal point even before it blooms; a faint halo hugs the closed
-// bud so it never sinks into the night.
+// bud so it never sinks into the night. The beam is three tapered quads,
+// widest and faintest first, so the light fades at its edges instead of
+// reading as a hard diagonal stain across the glass.
 export function drawMoonbeam(ctx, timeSeconds, bloomed) {
   if (bloomed) return;
   const breathe = 0.9 + 0.1 * Math.sin(timeSeconds * 0.8);
   ctx.save();
-  const beam = ctx.createLinearGradient(862, 92, 640, 300);
-  beam.addColorStop(0, `rgba(244,232,194,${0.16 * breathe})`);
-  beam.addColorStop(0.6, `rgba(244,232,194,${0.07 * breathe})`);
-  beam.addColorStop(1, 'rgba(244,232,194,0)');
-  ctx.fillStyle = beam;
+  const mx = 862;
+  const my = 92;
+  const tx = 640;
+  const ty = 360;
+  const dx = tx - mx;
+  const dy = ty - my;
+  const len = Math.hypot(dx, dy);
+  const nx = -dy / len;
+  const ny = dx / len;
+  for (const L of [
+    { wTop: 34, wBot: 150, a: 0.05 },
+    { wTop: 22, wBot: 100, a: 0.06 },
+    { wTop: 12, wBot: 56, a: 0.07 },
+  ]) {
+    const beam = ctx.createLinearGradient(mx, my, tx, ty);
+    beam.addColorStop(0, `rgba(244,232,194,${L.a * 2.2 * breathe})`);
+    beam.addColorStop(0.6, `rgba(244,232,194,${L.a * breathe})`);
+    beam.addColorStop(1, 'rgba(244,232,194,0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(mx + nx * L.wTop / 2, my + ny * L.wTop / 2);
+    ctx.lineTo(mx - nx * L.wTop / 2, my - ny * L.wTop / 2);
+    ctx.lineTo(tx - nx * L.wBot / 2, ty - ny * L.wBot / 2);
+    ctx.lineTo(tx + nx * L.wBot / 2, ty + ny * L.wBot / 2);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // A soft pool of moonlight on the table around the pot.
+  const pool = ctx.createRadialGradient(640, 366, 4, 640, 366, 90);
+  pool.addColorStop(0, `rgba(244,232,194,${0.14 * breathe})`);
+  pool.addColorStop(1, 'rgba(244,232,194,0)');
+  ctx.fillStyle = pool;
   ctx.beginPath();
-  ctx.moveTo(836, 76);
-  ctx.lineTo(888, 76);
-  ctx.lineTo(700, 300);
-  ctx.lineTo(580, 300);
-  ctx.closePath();
+  ctx.ellipse(640, 366, 90, 26, 0, 0, Math.PI * 2);
   ctx.fill();
   const halo = ctx.createRadialGradient(640, 196, 6, 640, 196, 84);
   halo.addColorStop(0, `rgba(232,168,240,${0.22 * breathe})`);
@@ -793,18 +923,18 @@ export function drawOrchidCare(ctx, fertilizerApplied, watered, timeSeconds) {
   // Upright, brighter leaves over the drooping ones in the backdrop.
   ctx.fillStyle = '#6fae7d';
   ctx.beginPath();
-  ctx.ellipse(618, 252, 7, 18, -0.35, 0, Math.PI * 2);
-  ctx.ellipse(662, 236, 7, 18, 0.35, 0, Math.PI * 2);
+  ctx.ellipse(616, 320, 7, 18, -0.35, 0, Math.PI * 2);
+  ctx.ellipse(664, 304, 7, 18, 0.35, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#8cc79a';
   ctx.beginPath();
-  ctx.ellipse(640, 240, 6, 16, 0, 0, Math.PI * 2);
+  ctx.ellipse(640, 310, 6, 16, 0, 0, Math.PI * 2);
   ctx.fill();
   // Twinkling sparkles around the pot and stem.
   for (let i = 0; i < 7; i++) {
     const a = timeSeconds * 1.4 + i * 2.4;
     const sx = 640 + Math.cos(a) * (34 + (i % 3) * 14);
-    const sy = 268 - (i % 4) * 16 + Math.sin(a * 0.7) * 4;
+    const sy = 330 - (i % 4) * 16 + Math.sin(a * 0.7) * 4;
     const alpha = 0.35 + 0.35 * Math.sin(timeSeconds * 2.2 + i * 1.9);
     ctx.strokeStyle = `rgba(255,217,122,${Math.max(0, alpha)})`;
     ctx.lineWidth = 1.5;
@@ -842,21 +972,22 @@ export function drawRain(ctx, rain, timeSeconds) {
   ctx.restore();
 }
 
-// Pale moonlight shimmer over the garden, breathing slowly.
+// Pale moonlight shimmer over the garden, breathing slowly: soft
+// horizontal glows that fade at both ends, never hard lines.
 export function drawMoonShimmer(ctx, timeSeconds) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(WINDOW_ARCH.x, 252, WINDOW_ARCH.w, WINDOW_ARCH.h - 208);
   ctx.clip();
-  ctx.strokeStyle = `rgba(220,235,250,${0.1 + 0.06 * Math.sin(timeSeconds * 0.9)})`;
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 4; i++) {
-    const y = 268 + i * 20;
-    const w = 90 + 40 * Math.sin(timeSeconds * 0.7 + i * 1.7);
-    ctx.beginPath();
-    ctx.moveTo(640 - w, y);
-    ctx.lineTo(640 + w, y);
-    ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    const y = 296 + i * 20;
+    const w = 110 + 50 * Math.sin(timeSeconds * 0.7 + i * 1.7);
+    const g = ctx.createLinearGradient(640 - w, y, 640 + w, y);
+    g.addColorStop(0, 'rgba(220,235,250,0)');
+    g.addColorStop(0.5, `rgba(220,235,250,${0.1 + 0.05 * Math.sin(timeSeconds * 0.9 + i)})`);
+    g.addColorStop(1, 'rgba(220,235,250,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(640 - w, y, w * 2, 5);
   }
   ctx.restore();
 }
