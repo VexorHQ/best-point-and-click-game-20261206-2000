@@ -29,7 +29,8 @@ function makeRain(random) {
       x: WINDOW_ARCH.x + random() * WINDOW_ARCH.w,
       y: random() * WINDOW_ARCH.h,
       speed: 0.7 + random() * 0.6,
-      len: 9 + random() * 10,
+      // Short, fine streaks: rain on glass reads as a sheen, not scratches.
+      len: 5 + random() * 6,
     });
   }
   return drops;
@@ -246,6 +247,64 @@ function paintOrchidTable(ctx) {
   ctx.lineTo(592, 470);
   ctx.closePath();
   ctx.fill();
+  // Wood grain on the front panel: faint wavy vertical fibres following
+  // the panel's taper, plus two plank seams, a dark edge trim and a small
+  // brass leaf inlay — the panel no longer reads as a flat slab.
+  const panelEdge = (t) => [576 + t * 16, 704 - t * 16];
+  ctx.strokeStyle = 'rgba(0,0,0,0.14)';
+  ctx.lineWidth = 1;
+  for (const f of [0.18, 0.34, 0.5, 0.66, 0.82]) {
+    const [lx0, rx0] = panelEdge(0);
+    const [lx1, rx1] = panelEdge(1);
+    const x0 = lx0 + f * (rx0 - lx0);
+    const x1 = lx1 + f * (rx1 - lx1);
+    ctx.beginPath();
+    ctx.moveTo(x0, 308);
+    ctx.quadraticCurveTo(x0 + 4, 388, x1, 466);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,220,170,0.07)';
+  ctx.lineWidth = 1;
+  for (const f of [0.26, 0.58, 0.74]) {
+    const [lx0, rx0] = panelEdge(0);
+    const [lx1, rx1] = panelEdge(1);
+    const x0 = lx0 + f * (rx0 - lx0);
+    const x1 = lx1 + f * (rx1 - lx1);
+    ctx.beginPath();
+    ctx.moveTo(x0, 308);
+    ctx.quadraticCurveTo(x0 - 3, 388, x1, 466);
+    ctx.stroke();
+  }
+  // Plank seams across the panel, following the taper.
+  ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+  ctx.lineWidth = 1.5;
+  for (const t of [0.36, 0.68]) {
+    const [lx, rx] = panelEdge(t);
+    ctx.beginPath();
+    ctx.moveTo(lx, 308 + t * 158);
+    ctx.lineTo(rx, 308 + t * 158);
+    ctx.stroke();
+  }
+  // Dark edge trim down both sides of the panel.
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(576, 304);
+  ctx.lineTo(592, 470);
+  ctx.moveTo(704, 304);
+  ctx.lineTo(688, 470);
+  ctx.stroke();
+  // Small brass leaf inlay in the centre of the panel.
+  ctx.fillStyle = PALETTE.brass;
+  ctx.beginPath();
+  ctx.ellipse(640, 390, 5, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(640, 382);
+  ctx.lineTo(640, 398);
+  ctx.stroke();
   // Rivets down the table front.
   ctx.fillStyle = '#3a2a16';
   for (const y of [330, 372, 414]) {
@@ -599,14 +658,20 @@ export function drawRain(ctx, rain, timeSeconds) {
   ctx.beginPath();
   ctx.rect(WINDOW_ARCH.x, WINDOW_ARCH.y, WINDOW_ARCH.w, WINDOW_ARCH.h);
   ctx.clip();
-  ctx.strokeStyle = 'rgba(200,220,245,0.35)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(200,220,245,0.22)';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = 'rgba(200,220,245,0.28)';
   for (const d of rain) {
     const y = WINDOW_ARCH.y + ((d.y + timeSeconds * RAIN_SPEED * d.speed) % WINDOW_ARCH.h);
     ctx.beginPath();
     ctx.moveTo(d.x, y);
-    ctx.lineTo(d.x - 4, y + d.len);
+    ctx.lineTo(d.x - 3, y + d.len);
     ctx.stroke();
+    // A fine bead where the drop ends, so the rain reads as droplets
+    // on glass rather than bare scratches.
+    ctx.beginPath();
+    ctx.arc(d.x - 3, y + d.len, 1.1, 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.restore();
 }

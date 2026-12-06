@@ -101,12 +101,25 @@ export function drawKeeper(ctx, timeSeconds, reach) {
   ctx.moveTo(36, 48);
   ctx.lineTo(44 - raise * 0.3, 96 - raise);
   ctx.stroke();
-  // Gloved hands.
-  ctx.fillStyle = '#8a6b4a';
+  // Gloved hands: brick-red work gloves with a dark outline, so the hands
+  // read clearly against the green apron, the cream shirt and her skin.
+  ctx.fillStyle = '#b03a1a';
+  ctx.strokeStyle = '#5e1f0e';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(-42, 112, 7, 0, Math.PI * 2);
-  ctx.arc(44 - raise * 0.3, 112 - raise, 7, 0, Math.PI * 2);
+  ctx.arc(-42, 112, 7.5, 0, Math.PI * 2);
+  ctx.arc(44 - raise * 0.3, 112 - raise, 7.5, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
+  // A pale cuff line where each glove meets the sleeve.
+  ctx.strokeStyle = 'rgba(243,230,200,0.85)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-48, 106);
+  ctx.lineTo(-36, 106);
+  ctx.moveTo(38 - raise * 0.3, 106 - raise);
+  ctx.lineTo(50 - raise * 0.3, 106 - raise);
+  ctx.stroke();
   // Neck and head.
   ctx.fillStyle = PALETTE.keeperSkin;
   ctx.fillRect(-9, 18, 18, 18);
