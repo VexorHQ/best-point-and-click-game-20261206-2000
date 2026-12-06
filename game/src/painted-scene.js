@@ -451,6 +451,16 @@ function paintSeedRack(ctx) {
   ctx.fillStyle = '#5a4a30';
   ctx.font = '11px Georgia, serif';
   ctx.fillText('SIKLUS ANGGREK', 132, 408);
+  // A handwritten note pinned beside the chart: why this is the last one.
+  ctx.fillStyle = '#efe3c0';
+  ctx.fillRect(250, 392, 150, 30);
+  ctx.strokeStyle = PALETTE.brassDark;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(250, 392, 150, 30);
+  ctx.fillStyle = '#5a2e2e';
+  ctx.font = 'italic 10px Georgia, serif';
+  ctx.fillText('Anggrek terakhir di kota.', 256, 404);
+  ctx.fillText('Yang lain mati saat kemarau.', 256, 416);
 }
 
 function paintRainTank(ctx) {
@@ -558,6 +568,38 @@ function paintHangingPlants(ctx) {
 
 // Paint the whole static room once. Returns the backdrop canvas plus the
 // seeded rain and star lists the live layer needs.
+// Paper grain + faint brush strokes over the whole room, so the painted
+// storybook texture is consistent from wall to floor, and a soft vignette
+// that keeps the night mood without swallowing the centre of the room.
+function paintPaperTexture(ctx, seed) {
+  const random = mulberry32(seed + 99);
+  ctx.save();
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = `rgba(243,230,200,${0.015 + random() * 0.03})`;
+    ctx.fillRect(random() * CANVAS_WIDTH, random() * CANVAS_HEIGHT, 1.6, 1.6);
+  }
+  ctx.strokeStyle = 'rgba(243,230,200,0.03)';
+  ctx.lineWidth = 7;
+  for (let i = 0; i < 26; i++) {
+    const x = random() * CANVAS_WIDTH;
+    const y = random() * CANVAS_HEIGHT;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 40 + random() * 60, y + (random() - 0.5) * 24, x + 120 + random() * 80, y + (random() - 0.5) * 40);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function paintVignette(ctx) {
+  const g = ctx.createRadialGradient(640, 330, 260, 640, 360, 780);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(0.75, 'rgba(0,0,0,0.08)');
+  g.addColorStop(1, 'rgba(0,0,0,0.34)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+}
+
 export function createPaintedBackdrop(seed) {
   const random = mulberry32(seed);
   const canvas = document.createElement('canvas');
@@ -576,6 +618,8 @@ export function createPaintedBackdrop(seed) {
   paintSeedRack(ctx);
   paintRainTank(ctx);
   paintHangingPlants(ctx);
+  paintPaperTexture(ctx, seed);
+  paintVignette(ctx);
 
   return { canvas, rain, stars };
 }
@@ -691,6 +735,86 @@ export function drawBloom(ctx, endingProgress) {
     ctx.arc(Math.cos(a) * 11, Math.sin(a) * 11, 2, 0, Math.PI * 2);
     ctx.fill();
   }
+  // Sparkles bursting off the opening petals at full bloom.
+  if (p > 0.6) {
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + p;
+      const r = 46 + 26 * p;
+      ctx.strokeStyle = `rgba(255,217,122,${0.7 * p})`;
+      ctx.lineWidth = 1.5;
+      const sx = Math.cos(a) * r;
+      const sy = Math.sin(a) * r;
+      ctx.beginPath();
+      ctx.moveTo(sx - 4, sy);
+      ctx.lineTo(sx + 4, sy);
+      ctx.moveTo(sx, sy - 4);
+      ctx.lineTo(sx, sy + 4);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// A soft moonbeam from the moon down to the orchid, so the flower is the
+// room's focal point even before it blooms; a faint halo hugs the closed
+// bud so it never sinks into the night.
+export function drawMoonbeam(ctx, timeSeconds, bloomed) {
+  if (bloomed) return;
+  const breathe = 0.9 + 0.1 * Math.sin(timeSeconds * 0.8);
+  ctx.save();
+  const beam = ctx.createLinearGradient(862, 92, 640, 300);
+  beam.addColorStop(0, `rgba(244,232,194,${0.16 * breathe})`);
+  beam.addColorStop(0.6, `rgba(244,232,194,${0.07 * breathe})`);
+  beam.addColorStop(1, 'rgba(244,232,194,0)');
+  ctx.fillStyle = beam;
+  ctx.beginPath();
+  ctx.moveTo(836, 76);
+  ctx.lineTo(888, 76);
+  ctx.lineTo(700, 300);
+  ctx.lineTo(580, 300);
+  ctx.closePath();
+  ctx.fill();
+  const halo = ctx.createRadialGradient(640, 196, 6, 640, 196, 84);
+  halo.addColorStop(0, `rgba(232,168,240,${0.22 * breathe})`);
+  halo.addColorStop(1, 'rgba(232,168,240,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(640, 196, 84, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// The visible payoff of caring: once fertilized or watered, the leaves
+// stand upright and brighter, and soft sparkles drift around the pot — the
+// player sees the action worked without reading a line of text.
+export function drawOrchidCare(ctx, fertilizerApplied, watered, timeSeconds) {
+  if (!fertilizerApplied && !watered) return;
+  ctx.save();
+  // Upright, brighter leaves over the drooping ones in the backdrop.
+  ctx.fillStyle = '#6fae7d';
+  ctx.beginPath();
+  ctx.ellipse(618, 252, 7, 18, -0.35, 0, Math.PI * 2);
+  ctx.ellipse(662, 236, 7, 18, 0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#8cc79a';
+  ctx.beginPath();
+  ctx.ellipse(640, 240, 6, 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Twinkling sparkles around the pot and stem.
+  for (let i = 0; i < 7; i++) {
+    const a = timeSeconds * 1.4 + i * 2.4;
+    const sx = 640 + Math.cos(a) * (34 + (i % 3) * 14);
+    const sy = 268 - (i % 4) * 16 + Math.sin(a * 0.7) * 4;
+    const alpha = 0.35 + 0.35 * Math.sin(timeSeconds * 2.2 + i * 1.9);
+    ctx.strokeStyle = `rgba(255,217,122,${Math.max(0, alpha)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(sx - 4, sy);
+    ctx.lineTo(sx + 4, sy);
+    ctx.moveTo(sx, sy - 4);
+    ctx.lineTo(sx, sy + 4);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -771,12 +895,31 @@ export function drawBloomLight(ctx, bloomed, timeSeconds, progress) {
   ctx.closePath();
   ctx.fill();
   ctx.restore();
-  // Soft magenta spill on the stone floor.
-  const spill = ctx.createRadialGradient(640, 600, 10, 640, 600, 260);
-  spill.addColorStop(0, `rgba(200,109,215,${0.16 * flicker})`);
+  // Expanding rings of light as the bloom opens: the dark room turns
+  // bright, so the ending reads as a transformation, not just a flower.
+  ctx.save();
+  for (let i = 0; i < 3; i++) {
+    const ringR = 40 + progress * 320 + i * 46;
+    const ringA = Math.max(0, (1 - progress) * 0.55 - i * 0.14) * flicker;
+    ctx.strokeStyle = `rgba(244,232,194,${ringA})`;
+    ctx.lineWidth = 3 - i * 0.7;
+    ctx.beginPath();
+    ctx.arc(ORCHID.cx, ORCHID.cy, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+  // Soft magenta spill on the stone floor, wider now that the room is lit.
+  const spill = ctx.createRadialGradient(640, 600, 10, 640, 600, 340);
+  spill.addColorStop(0, `rgba(200,109,215,${0.22 * flicker})`);
   spill.addColorStop(1, 'rgba(200,109,215,0)');
   ctx.fillStyle = spill;
-  ctx.fillRect(360, 470, 560, 250);
+  ctx.fillRect(300, 470, 680, 250);
+  // A warm wash over the whole room at full bloom: dark to light.
+  const wash = ctx.createRadialGradient(640, 300, 60, 640, 360, 720);
+  wash.addColorStop(0, `rgba(244,232,194,${0.14 * progress * flicker})`);
+  wash.addColorStop(1, 'rgba(244,232,194,0)');
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 }
 
 // A soft pulsing outline around the focused or hovered hotspot, so the

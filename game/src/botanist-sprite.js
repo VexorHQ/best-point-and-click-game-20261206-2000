@@ -162,6 +162,28 @@ export function drawKeeper(ctx, timeSeconds, reach) {
   ctx.beginPath();
   ctx.ellipse(-24, 40, 5, 8, -0.5, 0, Math.PI * 2);
   ctx.fill();
+  // Moonlit rim light on the window side of her body, so Laras never
+  // sinks into the dark room: a pale edge on hair, shoulder and arm.
+  ctx.strokeStyle = 'rgba(244,232,194,0.55)';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(-6, -8, 17, Math.PI * 0.75, Math.PI * 1.35);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-42, 42);
+  ctx.quadraticCurveTo(-46, 66, -40, 92);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-40, 70);
+  ctx.lineTo(-34, 126);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(244,232,194,0.28)';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(-38, 44);
+  ctx.quadraticCurveTo(-42, 70, -38, 96);
+  ctx.stroke();
 
   ctx.restore();
 }

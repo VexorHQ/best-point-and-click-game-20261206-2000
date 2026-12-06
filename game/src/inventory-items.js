@@ -24,8 +24,9 @@ export const ITEMS = {
   },
 };
 
-// A watering-can icon: a squat can with a handle and a long rose spout,
-// blue when full, dull grey-green when empty.
+// A watering-can icon: a squat wide can with a handle and a long rose
+// spout, blue when full, dull grey-green when empty — plus a water droplet
+// badge, so it never reads as the fertilizer bottle at a glance.
 export function drawWateringCanIcon(ctx, x, y, w, h, full) {
   const body = full ? '#3d7ea6' : '#7d8a7a';
   const dark = full ? '#245a7d' : '#55604f';
@@ -34,70 +35,81 @@ export function drawWateringCanIcon(ctx, x, y, w, h, full) {
   ctx.fillStyle = body;
   ctx.strokeStyle = dark;
   ctx.lineWidth = 2;
-  // Body.
+  // Body, wider than the bottle so the silhouette differs.
   ctx.beginPath();
-  ctx.roundRect(6, 12, w - 12, h - 18, 5);
+  ctx.roundRect(2, 12, w - 8, h - 18, 5);
   ctx.fill();
   ctx.stroke();
   // Handle across the top.
   ctx.beginPath();
-  ctx.roundRect(10, 4, w - 20, 10, 4);
+  ctx.roundRect(8, 4, w - 18, 10, 4);
   ctx.fill();
   ctx.stroke();
-  // Long spout with a rose head.
+  // Long spout with a rose head, reaching past the body's right edge.
   ctx.beginPath();
-  ctx.moveTo(w - 12, 16);
-  ctx.lineTo(w - 2, 6);
-  ctx.lineTo(w - 2, 18);
-  ctx.lineTo(w - 12, 24);
+  ctx.moveTo(w - 10, 16);
+  ctx.lineTo(w + 2, 4);
+  ctx.lineTo(w + 2, 18);
+  ctx.lineTo(w - 10, 26);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = dark;
   ctx.beginPath();
-  ctx.arc(w - 2, 12, 4, 0, Math.PI * 2);
+  ctx.arc(w + 1, 11, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  // Water droplet badge on the body.
+  ctx.fillStyle = full ? '#a8d8f0' : '#aab5a2';
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - 4, 26);
+  ctx.quadraticCurveTo(w / 2 - 9, 34, w / 2 - 4, 38);
+  ctx.quadraticCurveTo(w / 2 + 1, 34, w / 2 - 4, 26);
   ctx.fill();
   // Fill line when full.
   if (full) {
     ctx.fillStyle = '#a8d8f0';
     ctx.beginPath();
-    ctx.roundRect(10, 20, w - 20, 6, 3);
+    ctx.roundRect(8, 42, w - 16, 4, 2);
     ctx.fill();
   } else {
     ctx.strokeStyle = dark;
     ctx.beginPath();
-    ctx.moveTo(10, 26);
-    ctx.lineTo(w - 10, 26);
+    ctx.moveTo(8, 42);
+    ctx.lineTo(w - 8, 42);
     ctx.stroke();
   }
   ctx.restore();
 }
 
-// A fertilizer-bottle icon: a small green bottle with a cap and a label.
+// A fertilizer-bottle icon: a tall narrow bottle with an amber cap and a
+// cream label marked with a droplet — a different silhouette from the wide
+// watering can, so the two are never confused at a glance.
 export function drawFertilizerIcon(ctx, x, y, w, h, owned) {
   ctx.save();
   ctx.translate(x, y);
   const glass = owned ? '#4a7d3a' : '#8a8578';
   const label = owned ? '#f3e6c8' : '#6b6558';
-  // Cap.
-  ctx.fillStyle = owned ? '#2c5a44' : '#5a554a';
-  ctx.fillRect(w / 2 - 6, 2, 12, 8);
-  // Bottle body.
+  // Amber cap.
+  ctx.fillStyle = owned ? '#c98a2e' : '#5a554a';
+  ctx.fillRect(w / 2 - 5, 2, 10, 8);
+  // Tall narrow bottle body.
   ctx.fillStyle = glass;
   ctx.strokeStyle = owned ? '#2c5a44' : '#5a554a';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(w / 2 - 12, 10, 24, h - 14, 5);
+  ctx.roundRect(w / 2 - 9, 10, 18, h - 14, 5);
   ctx.fill();
   ctx.stroke();
   // Neck.
-  ctx.fillRect(w / 2 - 5, 8, 10, 5);
-  // Label with a tiny leaf.
+  ctx.fillRect(w / 2 - 4, 8, 8, 5);
+  // Label with a droplet mark.
   ctx.fillStyle = label;
-  ctx.fillRect(w / 2 - 9, h / 2 - 2, 18, 12);
-  ctx.fillStyle = owned ? '#4a7d3a' : '#5a554a';
+  ctx.fillRect(w / 2 - 7, h / 2 - 2, 14, 13);
+  ctx.fillStyle = owned ? '#2c5a44' : '#5a554a';
   ctx.beginPath();
-  ctx.ellipse(w / 2, h / 2 + 4, 4, 6, 0.5, 0, Math.PI * 2);
+  ctx.moveTo(w / 2, h / 2 + 1);
+  ctx.quadraticCurveTo(w / 2 - 3.5, h / 2 + 6, w / 2, h / 2 + 9);
+  ctx.quadraticCurveTo(w / 2 + 3.5, h / 2 + 6, w / 2, h / 2 + 1);
   ctx.fill();
   ctx.restore();
 }

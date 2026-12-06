@@ -30,6 +30,8 @@ import {
   drawBloom,
   drawRain,
   drawMoonShimmer,
+  drawMoonbeam,
+  drawOrchidCare,
   drawBloomLight,
   drawHotspotPulse,
 } from './painted-scene.js';
@@ -170,11 +172,13 @@ export function createGreenhouseGame(root, options = {}) {
   function render() {
     ctx.drawImage(backdrop.canvas, 0, 0);
     drawMoonShimmer(ctx, timeSeconds);
+    drawMoonbeam(ctx, timeSeconds, state.bloomed);
     drawRain(ctx, backdrop.rain, timeSeconds);
     drawBloom(ctx, state.endingProgress);
     drawShelfFertilizer(ctx, state.hasFertilizer);
     drawBloomLight(ctx, state.bloomed, timeSeconds, state.endingProgress);
     drawOrchidFertilizerAndWater(ctx, state.fertilizerApplied, state.watered);
+    drawOrchidCare(ctx, state.fertilizerApplied, state.watered, timeSeconds);
     drawFloorWateringCan(ctx, state.canFull);
     const reach = reachTimer > 0 ? Math.sin((reachTimer / 0.6) * Math.PI) : 0;
     drawKeeper(ctx, timeSeconds, reach);
@@ -300,7 +304,9 @@ export function createGreenhouseGame(root, options = {}) {
         tooltipEl.style.left = `${x + 18}px`;
         tooltipEl.style.top = `${y + 14}px`;
         tooltipEl.classList.add('visible');
-        canvas.style.cursor = 'pointer';
+        // Hand cursor over a hotspot; crosshair when an item is selected,
+        // so the player knows the next click will use that item there.
+        canvas.style.cursor = state.selectedItem ? 'crosshair' : 'pointer';
       } else {
         tooltipEl.classList.remove('visible');
         canvas.style.cursor = 'default';

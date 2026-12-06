@@ -10,7 +10,7 @@ export const SPEAKER_KEEPER = KEEPER_NAME;
 export const DIALOGUE = {
   intro: 'Dia cuma mekar sekali setahun. Kalau malam ini gagal, kita tunggu setahun lagi.',
   examineOrchid:
-    'Kelopaknya mulai menutup, tanahnya kering. Dia butuh pupuk dan air — lalu embun pagi dari atap yang dibuka.',
+    'Kelopaknya mulai menutup, tanahnya kering. Dia satu-satunya Anggrek Bulan yang tersisa di kota ini — yang lain mati saat kemarau panjang. Dia butuh pupuk dan air, lalu embun pagi dari atap yang dibuka.',
   orchidNeedFertilizer:
     'Pupuknya dulu. Rak benih masih menyimpan satu botol pupuk cair.',
   orchidHaveFertilizer:
@@ -22,25 +22,25 @@ export const DIALOGUE = {
   orchidRoofReady:
     'Pupuk sudah, air sudah. Buka atap kacanya, biar embun dan cahaya bulan masuk.',
   takeFertilizer:
-    'Botol pupuk cair, masih penuh. Untung Laras selalu menyimpan satu di rak.',
+    'Botol pupuk cair terakhir di rak. Dulu rumah kaca ini penuh anggrek; sekarang tinggal dia. Untung Laras selalu menyimpan satu.',
   rackEmpty:
-    'Rak itu kosong sekarang. Cuma ada debu dan satu label yang terlepas.',
+    'Rak itu kosong sekarang. Cuma ada debu, satu label yang terlepas, dan kartu benih anggrek yang sudah tidak pernah tumbuh lagi.',
   fillCan:
-    'Kaleng penuh. Air hujannya dingin dan jernih, tepat seperti yang dia suka.',
+    'Kaleng penuh. Air hujan yang ditampung dari atap rumah kaca ini — dingin dan jernih, tepat seperti yang dia suka.',
   canAlreadyFull:
     'Kaleng sudah penuh. Jangan ditumpahkan di lantai.',
   applyFertilizer:
-    'Pupuk meresap ke tanah. Akarnya akan terasa dalam beberapa menit.',
+    'Pupuk meresap ke tanah. Daunnya terangkat sedikit, seperti dia menghela napas lega.',
   fertilizerAlreadyApplied:
     'Pupuknya sudah diberikan. Jangan berlebihan, nanti akarnya terbakar.',
   waterOrchid:
-    'Air meresap ke tanah kering. Daunnya langsung terangkat sedikit.',
+    'Air meresap ke tanah kering. Daunnya langsung terangkat — dia masih mau hidup.',
   waterAlreadyGiven:
     'Tanahnya sudah lembap. Sekarang buka atapnya.',
   noFertilizerYet:
     'Kamu belum punya pupuk. Cek rak benih.',
   canEmptyWater:
-    'Kalengmu masih kosong. Isi dulu di tangki air hujan.',
+    'Kalengnya kosong. Aku butuh air hujan — isi dulu di tangki.',
   waterBeforeFertilizer:
     'Airnya ada, tapi pupuk belum diberikan. Siram saja dulu tidak apa-apa — tapi dia tetap butuh pupuk.',
   fertilizerOnTank:
@@ -48,7 +48,7 @@ export const DIALOGUE = {
   itemOnRack:
     'Rak benih tidak butuh itu.',
   keeperSelf:
-    'Laras menatap anggrek itu. Dua puluh tujuh tahun, dan tangannya masih hafal setiap daun di rumah kaca ini.',
+    'Laras menatap anggrek itu. Ibu yang menanamnya, dua puluh tujuh tahun lalu, di pot yang sama. "Rawat dia seperti adikmu," kata Ibu. Tangannya masih hafal setiap daun di rumah kaca ini.',
   orchidBloomed: `${ORCHID_NAME} mekar. Kelopaknya bercahaya lembut di bawah cahaya bulan.`,
   endingRoof: 'Atap kaca terbuka. Embun pagi dan cahaya bulan masuk.',
   endingBloom: `${ORCHID_NAME} mekar perlahan. Kelopaknya bercahaya lembut.`,
