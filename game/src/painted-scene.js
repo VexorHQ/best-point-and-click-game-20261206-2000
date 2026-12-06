@@ -66,7 +66,24 @@ function paintWall(ctx) {
     ctx.lineTo(x, CANVAS_HEIGHT);
     ctx.stroke();
   }
-  // Terracotta pots stacked on a high shelf, left wall.
+  // Terracotta pots on a wooden wall shelf, left wall — the shelf board
+  // and its two brackets carry the pots, so none of them floats.
+  ctx.fillStyle = '#6b4a2e';
+  ctx.fillRect(48, 150, 160, 10);
+  ctx.fillStyle = '#54371f';
+  ctx.fillRect(48, 158, 160, 3);
+  // Brackets under the shelf, bolted to the wall.
+  ctx.fillStyle = '#4a2f18';
+  ctx.beginPath();
+  ctx.moveTo(64, 161);
+  ctx.lineTo(84, 161);
+  ctx.lineTo(64, 184);
+  ctx.closePath();
+  ctx.moveTo(172, 161);
+  ctx.lineTo(192, 161);
+  ctx.lineTo(192, 184);
+  ctx.closePath();
+  ctx.fill();
   ctx.fillStyle = '#8a4a2e';
   ctx.beginPath();
   ctx.moveTo(60, 120);
@@ -81,10 +98,19 @@ function paintWall(ctx) {
   ctx.beginPath();
   ctx.moveTo(150, 120);
   ctx.lineTo(190, 120);
-  ctx.lineTo(184, 146);
-  ctx.lineTo(156, 146);
+  ctx.lineTo(184, 150);
+  ctx.lineTo(156, 150);
   ctx.closePath();
   ctx.fill();
+  ctx.fillStyle = '#6b3520';
+  ctx.fillRect(146, 112, 48, 10);
+  // Small leaf sprigs in both pots, so they read as planted pots.
+  ctx.fillStyle = PALETTE.leaf;
+  for (const [lx, ly, a] of [[78, 108, -0.4], [88, 104, 0.3], [164, 108, -0.3], [174, 104, 0.4]]) {
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, 5, 10, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function paintWindowSky(ctx, stars) {
@@ -490,13 +516,29 @@ function paintRainTank(ctx) {
 }
 
 function paintHangingPlants(ctx) {
-  // A hanging planter left of the glass, for the room's depth.
-  ctx.strokeStyle = '#1a120a';
+  // A hanging planter left of the glass, for the room's depth. It hangs
+  // from a short ceiling beam by a brass hook ring and three pale rope
+  // cords fanning to the pot's rim — the support is unmistakable, the pot
+  // never reads as floating.
+  ctx.fillStyle = '#4a2f18';
+  ctx.fillRect(300, 44, 52, 12);
+  ctx.fillStyle = '#6b4a2e';
+  ctx.fillRect(300, 44, 52, 4);
+  // Brass hook ring under the beam.
+  ctx.strokeStyle = PALETTE.brass;
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(340, 60);
-  ctx.lineTo(340, 120);
+  ctx.arc(340, 62, 6, 0, Math.PI * 2);
   ctx.stroke();
+  // Three rope cords from the ring to the pot rim.
+  ctx.strokeStyle = '#c8a878';
+  ctx.lineWidth = 2.5;
+  for (const [tx, ty] of [[326, 120], [340, 120], [354, 120]]) {
+    ctx.beginPath();
+    ctx.moveTo(340, 68);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+  }
   ctx.fillStyle = '#8a4a2e';
   ctx.beginPath();
   ctx.moveTo(322, 120);
