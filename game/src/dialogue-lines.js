@@ -66,5 +66,8 @@ export const OBJECTIVES = {
 };
 
 // The help line under the title screen, and the controls the player can use.
+// No numerals on screen: the hotspots are found by their golden sparkle, and
+// Tab + Enter is the advertised keyboard path (keys 1-3 still work, and the
+// README documents them).
 export const HELP_LINE =
-  'Klik hotspot atau tekan 1-3 lalu Enter. Tab pindah hotspot. Klik barang di inventory untuk memilihnya, lalu klik hotspot untuk menggunakannya. R mulai lagi.';
+  'Klik hotspot yang berkilau, atau tekan Tab lalu Enter. Klik barang di inventory untuk memilihnya, lalu klik hotspot untuk menggunakannya. R mulai lagi.';

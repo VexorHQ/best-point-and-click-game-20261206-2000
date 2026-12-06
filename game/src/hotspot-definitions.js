@@ -34,7 +34,7 @@ export const HOTSPOTS = {
     id: 'tank',
     number: 3,
     name: 'Tangki air hujan',
-    hint: 'Keran kuningan dan selang yang terlipat',
+    hint: 'Keran kuningan dan gulungan tali tambang',
     geometry: HOTSPOT_GEOMETRY.tank,
     badge: HOTSPOT_BADGE.tank,
     cursorVerb: 'Isi kaleng',
@@ -42,7 +42,7 @@ export const HOTSPOTS = {
 };
 
 // The botanist herself is clickable for a line of memory, but she is not a
-// hotspot: no badge, no number, no puzzle effect.
+// hotspot: no sparkle, no number, no puzzle effect.
 export const KEEPER_CLICK = { x: 442, y: 316, w: 96, h: 224 };
 
 // True when the canvas point (x, y) lands inside the hotspot's shape,

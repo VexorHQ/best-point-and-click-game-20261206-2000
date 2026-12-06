@@ -50,7 +50,10 @@ export const PALETTE = {
 // plate covers the canvas below y=568, so every hotspot sits above it.
 export const HOTSPOT_GEOMETRY = {
   orchid: { kind: 'circle', cx: 640, cy: 196, r: 52 },
-  rack: { kind: 'rect', x: 88, y: 296, w: 320, h: 244 },
+  // The rack sits a little further back now: its chart hangs higher on the
+  // wall (y 196) while the shelves and table stay on the floor line, so the
+  // whole rect covers chart, shelves and table.
+  rack: { kind: 'rect', x: 88, y: 196, w: 320, h: 344 },
   tank: { kind: 'rect', x: 872, y: 396, w: 320, h: 140 },
 };
 

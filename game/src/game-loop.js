@@ -34,6 +34,7 @@ import {
   drawOrchidCare,
   drawBloomLight,
   drawHotspotPulse,
+  drawLightLayer,
 } from './painted-scene.js';
 import { drawKeeper } from './botanist-sprite.js';
 import { attachInputControls } from './input-controls.js';
@@ -78,14 +79,16 @@ export function createGreenhouseGame(root, options = {}) {
   let running = false;
   let shotMode = null;
 
-  // Numbered badges + name labels for the three hotspots, as DOM so the
-  // text stays crisp when the screenshot is shrunk.
+  // Golden sparkle markers for the three hotspots, as DOM so they stay
+  // crisp when the screenshot is shrunk. No numbers: the sparkle and the
+  // name label (on hover / focus) are the whole marker.
   const labelEls = {};
   for (const id of HOTSPOT_ORDER) {
     const hotspot = HOTSPOTS[id];
     const badge = document.createElement('div');
     badge.className = 'hotspot-badge';
-    badge.textContent = String(hotspot.number);
+    badge.setAttribute('aria-label', hotspot.name);
+    badge.dataset.hotspot = id;
     badge.style.left = `${hotspot.badge.x}px`;
     badge.style.top = `${hotspot.badge.y}px`;
     labelLayer.appendChild(badge);
@@ -181,7 +184,11 @@ export function createGreenhouseGame(root, options = {}) {
     drawOrchidCare(ctx, state.fertilizerApplied, state.watered, timeSeconds);
     drawFloorWateringCan(ctx, state.canFull);
     const reach = reachTimer > 0 ? Math.sin((reachTimer / 0.6) * Math.PI) : 0;
-    drawKeeper(ctx, timeSeconds, reach);
+    drawKeeper(ctx, timeSeconds, reach, state.bloomed);
+    // One unifying light layer over character and room alike: the cool
+    // moonlight wash, the long shadows cast away from the moon, dust in
+    // the beam, and the orchid's own glow once it blooms.
+    drawLightLayer(ctx, timeSeconds, state.bloomed, state.endingProgress);
     if (state.screen === 'playing') {
       const hovered = state.hoveredHotspot ? HOTSPOTS[state.hoveredHotspot] : null;
       const focused = HOTSPOTS[state.focusedHotspot];

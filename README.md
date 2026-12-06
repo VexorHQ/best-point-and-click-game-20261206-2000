@@ -24,9 +24,10 @@ Serve `game/` with any static server and open `game/index.html` in a desktop
 browser. No network is needed; everything the game loads is a file under
 `game/`.
 
-- **Mouse:** click a hotspot (the rare orchid, the seed rack, the rain tank)
-  or click an inventory item to pick it up, then click a hotspot to use it
-  there. Hovering a hotspot shows what it answers with.
+- **Mouse:** click a hotspot — each one glints with a small golden sparkle
+  (hover it to see its name) — or click an inventory item to pick it up,
+  then click a hotspot to use it there. Hovering a hotspot shows what it
+  answers with.
 - **Keyboard:** `1` `2` `3` pick a hotspot, `Tab` cycles them, `Enter`
   interacts. `4` picks the watering can, `5` picks the liquid fertilizer.
   `Esc` deselects. `R` restarts.

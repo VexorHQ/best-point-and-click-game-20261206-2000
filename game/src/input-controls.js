@@ -85,7 +85,8 @@ export function attachInputControls(canvas, inventoryStrip, game) {
   };
 }
 
-// The hotspot ids in the order Tab cycles them, for the help line.
+// The hotspot names in Tab order, for the help line. No numerals: the
+// on-screen markers are sparkles, not numbered coins.
 export function hotspotHelpText() {
-  return HOTSPOT_ORDER.map((id) => `${HOTSPOTS[id].number} ${HOTSPOTS[id].name}`).join(' · ');
+  return HOTSPOT_ORDER.map((id) => HOTSPOTS[id].name).join(' · ');
 }
