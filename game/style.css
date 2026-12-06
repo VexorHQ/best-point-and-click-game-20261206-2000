@@ -1,0 +1,243 @@
+/* style.css — the storybook chrome around the painted room. One palette:
+   cold night blue against warm lamp amber, parchment dialogue, brass trim.
+   No webfont, no network: system serif for the title, system sans for the
+   dialogue, so the page renders identically offline. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #0a1220;
+  height: 100%;
+  overflow: hidden;
+}
+
+#game-root {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  margin: 0 auto;
+  background: #0a1830;
+  overflow: hidden;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  user-select: none;
+}
+
+#scene {
+  display: block;
+  width: 1280px;
+  height: 720px;
+}
+
+/* Objective: a brass-trimmed strip pinned to the top of the room. */
+#objective-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 18px;
+  background: linear-gradient(rgba(10, 20, 36, 0.92), rgba(10, 20, 36, 0.72));
+  border-bottom: 2px solid #b98a3e;
+  color: #f3e6c8;
+  font-size: 17px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+#objective-label {
+  color: #ffb020;
+  font-weight: 700;
+}
+
+/* Hotspot badges: numbered brass coins that always show where to click. */
+.hotspot-badge {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
+  border-radius: 50%;
+  background: #b98a3e;
+  border: 2px solid #f3e6c8;
+  color: #1d2733;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.hotspot-badge.active {
+  background: #ffb020;
+  transform: scale(1.15);
+}
+
+.hotspot-label {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  background: rgba(10, 20, 36, 0.88);
+  border: 1px solid #b98a3e;
+  border-radius: 12px;
+  color: #f3e6c8;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.hotspot-label.visible { opacity: 1; }
+
+/* Cursor tooltip: the verb that answers the hovered hotspot. */
+#cursor-tip {
+  position: absolute;
+  z-index: 5;
+  padding: 4px 10px;
+  background: rgba(10, 20, 36, 0.92);
+  border: 1px solid #ffb020;
+  border-radius: 10px;
+  color: #ffd97a;
+  font-size: 13px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  white-space: nowrap;
+}
+
+#cursor-tip.visible { opacity: 1; }
+
+/* Dialogue: a parchment plate above the inventory strip. */
+#dialogue-box {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 64px;
+  height: 88px;
+  padding: 12px 22px 10px 22px;
+  background: linear-gradient(rgba(24, 18, 10, 0.88), rgba(24, 18, 10, 0.78));
+  border-top: 2px solid #b98a3e;
+  pointer-events: none;
+}
+
+#dialogue-speaker {
+  color: #ffb020;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+#dialogue-text {
+  color: #f3e6c8;
+  font-size: 19px;
+  line-height: 1.4;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* Inventory: a wooden strip with two slots, always visible. */
+#inventory-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  background: #2e2114;
+  border-top: 2px solid #b98a3e;
+}
+
+.inventory-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  min-width: 190px;
+  padding: 4px 12px 4px 6px;
+  background: #1d150c;
+  border: 2px solid #6b4a2a;
+  border-radius: 8px;
+  color: #f3e6c8;
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0.55;
+}
+
+.inventory-slot.owned { opacity: 1; }
+
+.inventory-slot.selected {
+  border-color: #ffb020;
+  box-shadow: 0 0 0 2px rgba(255, 176, 32, 0.5);
+  background: #3a2a16;
+}
+
+.inventory-slot:focus-visible {
+  outline: 3px solid #ffd97a;
+  outline-offset: 2px;
+}
+
+/* In a screenshot preset the big end panel stays hidden, so the lit lamp,
+   the beam and the turned ship are what the frame shows. In real play the
+   panel still appears after the ending runs. */
+#game-root.shot-mode #end-screen { display: none; }
+
+.inventory-icon { flex: none; }
+
+.inventory-name { text-align: left; line-height: 1.25; }
+
+/* Title and ending: a parchment panel over the dimmed room. */
+#title-screen, #end-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 12, 24, 0.62);
+}
+
+#title-screen.hidden, #end-screen.hidden { display: none; }
+
+.title-panel {
+  width: 620px;
+  padding: 34px 40px 28px 40px;
+  background: #f3e6c8;
+  border: 3px solid #b98a3e;
+  border-radius: 6px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  color: #1d2733;
+}
+
+.title-panel h1 {
+  margin: 0 0 12px 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 42px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.title-sub {
+  margin: 0 0 18px 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.title-cta {
+  margin: 0 0 14px 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #7d5a24;
+}
+
+.title-help {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5a4a30;
+}

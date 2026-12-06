@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Point-and-click storybook: nyalakan lagi lampu Mercusuar Tanjung Karang sebelum kapal KM Bahari Jaya menabrak karang.">
+<title>Lampu Terakhir Tanjung Karang</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript><p style="color:#f3e6c8;padding:20px;font-family:Georgia,serif">Game ini butuh JavaScript: nyalakan JavaScript di browser lalu muat ulang halaman.</p></noscript>
+<div id="game-root">
+  <canvas id="scene" width="1280" height="720" aria-label="Ruang lampu Mercusuar Tanjung Karang di malam badai"></canvas>
+
+  <div id="objective-bar"><span id="objective-label">Tujuan:</span> <span id="objective-text"></span></div>
+
+  <div id="hotspot-labels"></div>
+  <div id="cursor-tip"></div>
+
+  <div id="dialogue-box" role="status" aria-live="polite">
+    <div id="dialogue-speaker">Darma</div>
+    <div id="dialogue-text"></div>
+  </div>
+
+  <div id="inventory-strip" aria-label="Inventory"></div>
+
+  <div id="title-screen">
+    <div class="title-panel">
+      <h1>Lampu Terakhir<br>Tanjung Karang</h1>
+      <p class="title-sub">Mercusuar Tanjung Karang, malam badai. Lampunya padam, dan kapal KM Bahari Jaya sudah terlalu dekat dengan karang.</p>
+      <p class="title-cta">Tekan Enter atau klik untuk mulai</p>
+      <p class="title-help" id="help-line"></p>
+    </div>
+  </div>
+
+  <div id="end-screen" class="hidden">
+    <div class="title-panel">
+      <h1>Lampunya menyala</h1>
+      <p class="title-sub">Cahaya itu menyapu laut. KM Bahari Jaya berbelok, menjauhi karang. Darma menarik napas, satu malam lagi mercusuar ini menang.</p>
+      <p class="title-cta" id="end-stats"></p>
+      <p class="title-help">Tekan R untuk main lagi</p>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
