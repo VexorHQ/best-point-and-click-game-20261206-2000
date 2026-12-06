@@ -3,13 +3,18 @@
 // with a wooden pin. She breathes, and she reaches toward the orchid when
 // the player uses an item on it.
 //
-// Proportions: her torso is a slim adult's, not a box — narrow shoulders
-// and apron against trousers with real volume in each leg, arms as thick as
-// the legs' line weight, so no limb reads as a stick next to a slab.
-// Light: the moon stands at the upper right of the window, so her rim
-// light falls on her RIGHT side — hair, shoulder, arm, apron edge — and
-// her soft shadow is cast to the lower left, away from the moon. When the
-// orchid blooms, its magenta glow kisses her orchid side instead.
+// Proportions (local space, 224 tall, origin at the top of her head):
+// head 0–36, neck 36–46 (short, 12 wide), torso 46–124, legs 124–204,
+// boots 204–220. Legs are ~36% of her height and the torso ~35% — an
+// adult's balance, not a doll's: no stick legs under a slab torso, no
+// long thin neck. Her face is built on a centre line: eyes, brows, nose
+// and mouth are all mirrored around x=0, so the face cannot drift
+// asymmetric. Light: the moon stands at the upper right of the window,
+// so her rim light falls on the RIGHT edge of her hair and shoulder
+// only — never across her face, so it can never read as a headphone or
+// a white ear. Her soft shadow is cast to the lower left, away from
+// the moon. When the orchid blooms, its magenta glow kisses her
+// orchid side instead.
 
 import { KEEPER_FOOT, KEEPER_HEIGHT, PALETTE } from './game-config.js';
 
@@ -20,7 +25,7 @@ export function drawKeeper(ctx, timeSeconds, reach, bloomed = false) {
   const footY = KEEPER_FOOT.y;
   const bob = Math.sin(timeSeconds * 1.2) * 1.6;
   const top = footY - KEEPER_HEIGHT + bob;
-  const s = KEEPER_HEIGHT / 208; // scale, 1 at the tuned height
+  const s = KEEPER_HEIGHT / 224; // scale, 1 at the tuned height
 
   // Her soft shadow, cast to the lower left, away from the moon at the
   // upper right — drawn first, so the mat and her boots sit on top of it.
@@ -50,233 +55,307 @@ export function drawKeeper(ctx, timeSeconds, reach, bloomed = false) {
   ctx.translate(footX, top);
   ctx.scale(s, s);
 
-  // Boots.
-  ctx.fillStyle = '#2e2114';
-  ctx.beginPath();
-  ctx.roundRect(-26, 186, 22, 16, 4);
-  ctx.roundRect(4, 186, 22, 16, 4);
-  ctx.fill();
-  // Trousers, with volume in each leg: wide at the thigh, tapering to a
-  // cuffed boot, a shaded inner seam between the legs, and a pale edge on
-  // the moonlit side — legs, not sticks.
+  // ---- Boots: wide, flat-soled work boots, one per foot. ----
+  // Each boot is 24 wide and 16 tall with a rounded toe and a sole
+  // line — proportional to the legs, not a small dark nub.
+  const drawBoot = (x0) => {
+    ctx.fillStyle = '#2e2114';
+    ctx.beginPath();
+    ctx.roundRect(x0, 204, 24, 16, [6, 6, 3, 3]);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(243,230,200,0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x0 + 2, 216);
+    ctx.lineTo(x0 + 22, 216);
+    ctx.stroke();
+    // Toe cap highlight.
+    ctx.fillStyle = 'rgba(243,230,200,0.12)';
+    ctx.beginPath();
+    ctx.roundRect(x0 + 12, 206, 10, 6, 3);
+    ctx.fill();
+  };
+  drawBoot(-26);
+  drawBoot(2);
+
+  // ---- Trousers: each leg has real volume. ----
+  // Legs run 124–204 (80 tall, ~36% of her height). Each leg is 21
+  // wide at the thigh, tapering to an 18-wide cuff over the boot,
+  // with a shaded inner seam between the legs.
   ctx.fillStyle = '#3a3f35';
   ctx.beginPath();
-  ctx.moveTo(-26, 128);
-  ctx.lineTo(26, 128);
-  ctx.lineTo(22, 188);
-  ctx.lineTo(6, 188);
-  ctx.lineTo(3, 150);
-  ctx.lineTo(-3, 150);
-  ctx.lineTo(-6, 188);
-  ctx.lineTo(-22, 188);
+  ctx.moveTo(-25, 124);
+  ctx.lineTo(-2, 124);
+  ctx.lineTo(-4, 204);
+  ctx.lineTo(-24, 204);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(2, 124);
+  ctx.lineTo(25, 124);
+  ctx.lineTo(24, 204);
+  ctx.lineTo(4, 204);
   ctx.closePath();
   ctx.fill();
   // Inner shadow between the legs, and cuff bands over the boots.
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.fillRect(-4, 150, 8, 36);
+  ctx.fillRect(-3, 140, 6, 62);
   ctx.strokeStyle = 'rgba(243,230,200,0.25)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(-22, 180);
-  ctx.lineTo(-6, 180);
-  ctx.moveTo(6, 180);
-  ctx.lineTo(22, 180);
+  ctx.moveTo(-24, 196);
+  ctx.lineTo(-4, 196);
+  ctx.moveTo(4, 196);
+  ctx.lineTo(24, 196);
   ctx.stroke();
   // Moonlit edge on the outer right thigh.
   ctx.strokeStyle = 'rgba(244,232,194,0.3)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(24, 132);
-  ctx.lineTo(20, 184);
+  ctx.moveTo(23, 128);
+  ctx.lineTo(22, 200);
   ctx.stroke();
-  // Apron: leaf green, tied at the waist, over a cream shirt. Slimmer
-  // than before — narrow shoulders, narrow apron — so the torso no longer
-  // dwarfs the legs.
+
+  // ---- Torso: sloped shoulders, a waist, a curved hem — not a box. ----
+  // Cream shirt: shoulders slope down from the neck (±12 at y 48) to
+  // (±30 at y 58), sides taper in to the waist (±26 at y 118).
   ctx.fillStyle = '#f3e6c8';
   ctx.beginPath();
-  ctx.moveTo(-36, 66);
-  ctx.quadraticCurveTo(-40, 40, -26, 34);
-  ctx.lineTo(26, 34);
-  ctx.quadraticCurveTo(40, 40, 36, 66);
-  ctx.lineTo(30, 128);
-  ctx.lineTo(-30, 128);
+  ctx.moveTo(-12, 46);
+  ctx.quadraticCurveTo(-24, 48, -30, 58);
+  ctx.lineTo(-27, 118);
+  ctx.quadraticCurveTo(0, 124, 27, 118);
+  ctx.lineTo(30, 58);
+  ctx.quadraticCurveTo(24, 48, 12, 46);
   ctx.closePath();
   ctx.fill();
+  // Apron: leaf green, bib from the chest to a curved hem at y 128,
+  // narrower at the waist than at the chest so the torso has a shape.
   ctx.fillStyle = PALETTE.keeperCoat;
   ctx.beginPath();
-  ctx.moveTo(-30, 66);
-  ctx.lineTo(30, 66);
-  ctx.lineTo(27, 128);
-  ctx.lineTo(-27, 128);
+  ctx.moveTo(-24, 58);
+  ctx.lineTo(24, 58);
+  ctx.lineTo(21, 126);
+  ctx.quadraticCurveTo(0, 132, -21, 126);
   ctx.closePath();
   ctx.fill();
   // Apron shading: a soft fold down each side, so the apron has volume.
   ctx.fillStyle = 'rgba(0,0,0,0.14)';
   ctx.beginPath();
-  ctx.moveTo(-30, 66);
-  ctx.lineTo(-24, 66);
-  ctx.lineTo(-22, 128);
-  ctx.lineTo(-27, 128);
+  ctx.moveTo(-24, 58);
+  ctx.lineTo(-18, 58);
+  ctx.lineTo(-17, 126);
+  ctx.lineTo(-21, 126);
   ctx.closePath();
   ctx.fill();
   // Apron pocket with a seed packet peeking out.
   ctx.strokeStyle = '#1d3a2f';
   ctx.lineWidth = 2;
-  ctx.strokeRect(-16, 92, 32, 26);
+  ctx.strokeRect(-15, 90, 30, 26);
   ctx.fillStyle = '#e8d9b0';
-  ctx.fillRect(-12, 88, 24, 12);
+  ctx.fillRect(-11, 86, 22, 12);
   ctx.fillStyle = '#4a7d5a';
   ctx.beginPath();
-  ctx.ellipse(0, 94, 5, 7, 0.4, 0, Math.PI * 2);
+  ctx.ellipse(0, 92, 5, 7, 0.4, 0, Math.PI * 2);
   ctx.fill();
-  // Apron ties.
+  // Apron ties at the waist.
   ctx.strokeStyle = '#1d3a2f';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(-28, 66);
-  ctx.lineTo(-40, 74);
-  ctx.moveTo(28, 66);
-  ctx.lineTo(40, 74);
+  ctx.moveTo(-22, 66);
+  ctx.lineTo(-33, 74);
+  ctx.moveTo(22, 66);
+  ctx.lineTo(33, 74);
   ctx.stroke();
-  // Arms: bent at the elbow, hanging naturally at her sides — shoulder,
-  // elbow out, hand drifting back in — never straight vertical planks.
-  // Thicker now (17/13 instead of 15/11), the same weight on both arms,
-  // so the arms match the legs' volume.
-  const armPath = (sx, ex, hx, hy) => {
+
+  // ---- Arms: filled sleeve shapes, bent at the elbow. ----
+  // Each arm is a tapered sleeve (18 wide at the shoulder, 14 at the
+  // wrist), shoulder → elbow out → hand drifting back in — never a
+  // straight vertical plank, never a thin line. Both arms match.
+  const drawArm = (side, handX, handY) => {
+    const sx = side * 28; // shoulder
+    const ex = side * 42; // elbow, out to the side
+    const ey = 88;
+    const wx = handX; // wrist
+    const wy = handY;
+    // Sleeve as a filled tapered path: outer edge shoulder→elbow→wrist,
+    // inner edge wrist→elbow→shoulder.
+    ctx.fillStyle = '#f3e6c8';
+    ctx.strokeStyle = '#7d5a3a';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(sx, 48);
-    ctx.lineTo(ex, 78);
-    ctx.lineTo(hx, hy);
+    ctx.moveTo(sx - side * 9, 56);
+    ctx.lineTo(ex - side * 8, ey - 4);
+    ctx.lineTo(wx - side * 7, wy - 4);
+    ctx.lineTo(wx + side * 7, wy + 2);
+    ctx.lineTo(ex + side * 8, ey + 6);
+    ctx.lineTo(sx + side * 9, 64);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   };
-  // Left arm, hanging at her side, soil glove.
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = '#7d5a3a';
-  ctx.lineWidth = 17;
-  armPath(-34, -45, -39, 110);
-  ctx.stroke();
-  ctx.strokeStyle = '#f3e6c8';
-  ctx.lineWidth = 13;
-  armPath(-34, -45, -39, 110);
-  ctx.stroke();
-  // Right arm: at her side at rest, raised toward the orchid when reaching.
-  const raise = reach * 52;
-  ctx.strokeStyle = '#7d5a3a';
-  ctx.lineWidth = 17;
-  armPath(34, 45 - raise * 0.15, 39 - raise * 0.3, 110 - raise);
-  ctx.stroke();
-  ctx.strokeStyle = '#f3e6c8';
-  ctx.lineWidth = 13;
-  armPath(34, 45 - raise * 0.15, 39 - raise * 0.3, 110 - raise);
-  ctx.stroke();
-  // Gloved hands: brick-red work mitts with a thumb, a finger seam and a
-  // pale cuff — a hand shape, not a red dot.
-  const drawGlove = (gx, gy) => {
+  // Left arm hangs at her side; right arm raises toward the orchid.
+  const raise = reach * 55;
+  drawArm(-1, -38, 120);
+  drawArm(1, 38 + raise * 0.45, 120 - raise);
+
+  // ---- Gloved hands: proportionate work gloves, not oversized mitts. ----
+  // Each glove is 14 wide × 17 tall at the wrist — about the width of
+  // the forearm — with a thumb on the inner side, two finger seams and
+  // a pale cuff. A hand shape, not a red blob.
+  const drawGlove = (gx, gy, side) => {
     ctx.fillStyle = '#b03a1a';
     ctx.strokeStyle = '#5e1f0e';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(gx, gy, 10, 12, 0, 0, Math.PI * 2);
+    ctx.roundRect(gx - 7, gy - 8, 14, 17, 6);
     ctx.fill();
     ctx.stroke();
+    // Thumb on the inner side of the hand.
     ctx.beginPath();
-    ctx.arc(gx - 9, gy + 2, 4.5, 0, Math.PI * 2);
+    ctx.arc(gx - side * 8, gy + 2, 4, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    // Two finger seams.
     ctx.strokeStyle = 'rgba(94,31,14,0.7)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(gx - 4, gy + 9);
-    ctx.lineTo(gx - 4, gy - 2);
+    ctx.moveTo(gx - 2, gy + 8);
+    ctx.lineTo(gx - 2, gy - 2);
+    ctx.moveTo(gx + 3, gy + 8);
+    ctx.lineTo(gx + 3, gy - 2);
     ctx.stroke();
+    // Pale cuff where the glove meets the sleeve.
     ctx.strokeStyle = 'rgba(243,230,200,0.9)';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(gx - 9, gy - 10);
-    ctx.lineTo(gx + 9, gy - 10);
+    ctx.moveTo(gx - 7, gy - 8);
+    ctx.lineTo(gx + 7, gy - 8);
     ctx.stroke();
   };
-  drawGlove(-39, 112);
-  drawGlove(39 - raise * 0.3, 112 - raise);
-  // Neck and head: the head is smaller against the body now (14 against
-  // a 224-tall figure), so she reads as an adult, not a doll.
+  drawGlove(-38, 122, -1);
+  drawGlove(38 + raise * 0.45, 122 - raise, 1);
+
+  // ---- Neck: short and normal — 10 long, 12 wide. ----
   ctx.fillStyle = PALETTE.keeperSkin;
-  ctx.fillRect(-7, 16, 14, 16);
+  ctx.fillRect(-6, 36, 12, 10);
+  // Soft shadow under the chin.
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.fillRect(-6, 36, 12, 4);
+
+  // ---- Head: a round head, built on a centre line. ----
+  // Head centre (0, 20), radius 16. Ears sit at (±16, 22), drawn
+  // before the hair so the hair covers their tops.
+  ctx.fillStyle = PALETTE.keeperSkin;
   ctx.beginPath();
-  ctx.arc(0, 6, 14, 0, Math.PI * 2);
+  ctx.arc(-16, 22, 3.5, 0, Math.PI * 2);
+  ctx.arc(16, 22, 3.5, 0, Math.PI * 2);
   ctx.fill();
-  // Ears.
   ctx.beginPath();
-  ctx.arc(-14, 6, 3.5, 0, Math.PI * 2);
-  ctx.arc(14, 6, 3.5, 0, Math.PI * 2);
+  ctx.arc(0, 20, 16, 0, Math.PI * 2);
   ctx.fill();
-  // Hair: dark bun with a wooden pin.
+
+  // Hair: dark, covering the top of the head down to the ears on both
+  // sides, symmetric around x=0. The bun sits dead centre on top of
+  // the head (0, 2) with a HORIZONTAL wooden pin — never tilted, so
+  // it cannot read as a lopsided lump.
   ctx.fillStyle = '#2e1e12';
   ctx.beginPath();
-  ctx.arc(0, -5, 15, Math.PI, 0);
+  ctx.arc(0, 20, 16, Math.PI * 1.02, Math.PI * 1.98);
+  ctx.closePath();
+  ctx.fill();
+  // Side sweeps down to the ears, same length on both sides.
+  ctx.beginPath();
+  ctx.moveTo(-16, 12);
+  ctx.quadraticCurveTo(-18, 22, -15, 28);
+  ctx.lineTo(-12, 28);
+  ctx.quadraticCurveTo(-14, 20, -13, 12);
+  ctx.closePath();
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(0, -16, 8, 0, Math.PI * 2);
+  ctx.moveTo(16, 12);
+  ctx.quadraticCurveTo(18, 22, 15, 28);
+  ctx.lineTo(12, 28);
+  ctx.quadraticCurveTo(14, 20, 13, 12);
+  ctx.closePath();
   ctx.fill();
+  // Bun, centred.
+  ctx.beginPath();
+  ctx.arc(0, 2, 9, 0, Math.PI * 2);
+  ctx.fill();
+  // Wooden pin, horizontal through the bun.
   ctx.strokeStyle = '#a8875a';
   ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(-9, -18);
-  ctx.lineTo(9, -14);
+  ctx.moveTo(-11, 2);
+  ctx.lineTo(11, 2);
   ctx.stroke();
-  // Eyes, looking up toward the orchid.
+
+  // Face, all mirrored around x=0: brows at y 13, eyes at y 18,
+  // nose at y 22–26, mouth at y 29. Looking up toward the orchid.
+  // Brows.
+  ctx.strokeStyle = '#2e1e12';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(-9, 13);
+  ctx.quadraticCurveTo(-6, 11, -3, 13);
+  ctx.moveTo(3, 13);
+  ctx.quadraticCurveTo(6, 11, 9, 13);
+  ctx.stroke();
+  // Eyes.
   ctx.fillStyle = '#1d2733';
   ctx.beginPath();
-  ctx.arc(-5, 2, 1.8, 0, Math.PI * 2);
-  ctx.arc(5, 2, 1.8, 0, Math.PI * 2);
+  ctx.arc(-6, 18, 2.2, 0, Math.PI * 2);
+  ctx.arc(6, 18, 2.2, 0, Math.PI * 2);
   ctx.fill();
-  // Soft smile.
+  // Nose: one short centred line.
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, 22);
+  ctx.lineTo(0, 26);
+  ctx.stroke();
+  // Soft smile, centred.
   ctx.strokeStyle = 'rgba(0,0,0,0.4)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.arc(0, 8, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.arc(0, 27, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
   ctx.stroke();
+
   // A small leaf pin on her apron strap.
   ctx.fillStyle = PALETTE.leafLight;
   ctx.beginPath();
-  ctx.ellipse(-22, 40, 5, 8, -0.5, 0, Math.PI * 2);
+  ctx.ellipse(-20, 52, 5, 8, -0.5, 0, Math.PI * 2);
   ctx.fill();
-  // Moonlit rim light on the MOON side of her body (the moon is up on
-  // the right): a pale edge on hair, shoulder and arm, so Laras never
-  // sinks into the dark room. Strong enough to read at 720p: a bright
-  // hair arc, a lit shoulder edge, and a soft glow down the arm.
+
+  // Moonlit rim light on the MOON side only (moon is up on the
+  // right): a short pale edge along the RIGHT side of the HAIR and
+  // the right shoulder — it never crosses the face, so it can never
+  // read as a headphone or a white ear.
   ctx.strokeStyle = 'rgba(244,232,194,0.85)';
-  ctx.lineWidth = 3.5;
+  ctx.lineWidth = 3;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(5, -7, 14, -Math.PI * 0.35, Math.PI * 0.35);
+  ctx.arc(0, 20, 16, -Math.PI * 0.45, -Math.PI * 0.05);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(42, 44);
-  ctx.quadraticCurveTo(51, 74, 45, 104);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(38, 70);
-  ctx.lineTo(32, 126);
+  ctx.moveTo(30, 58);
+  ctx.quadraticCurveTo(34, 80, 30, 108);
   ctx.stroke();
   // Soft moonlight pooled on the shoulder itself.
   ctx.fillStyle = 'rgba(244,232,194,0.2)';
   ctx.beginPath();
-  ctx.ellipse(34, 46, 8, 12, 0.3, 0, Math.PI * 2);
+  ctx.ellipse(30, 58, 7, 11, 0.3, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(244,232,194,0.4)';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.moveTo(42, 46);
-  ctx.quadraticCurveTo(48, 72, 44, 100);
-  ctx.stroke();
   // Once the orchid blooms, its magenta glow kisses her orchid side.
   if (bloomed) {
     ctx.strokeStyle = 'rgba(232,168,240,0.4)';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(-42, 48);
-    ctx.quadraticCurveTo(-49, 74, -44, 100);
+    ctx.moveTo(-30, 58);
+    ctx.quadraticCurveTo(-34, 80, -30, 108);
     ctx.stroke();
   }
 

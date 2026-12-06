@@ -69,8 +69,9 @@ export const HOTSPOT_BADGE = {
 // Where the botanist stands, in canvas pixels (feet on the stone floor).
 // She stands to the left of the orchid table — clear of the table panel,
 // the seed rack and the window — with her boots and the woven mat fully
-// above the dialogue plate.
-export const KEEPER_FOOT = { x: 490, y: 540 };
+// above the dialogue plate. Foot x 462 leaves a clear gap to the table
+// panel (left edge x 548 at the top) so she never reads as stuck to it.
+export const KEEPER_FOOT = { x: 462, y: 540 };
 export const KEEPER_HEIGHT = 224;
 
 // The bloom as it opens, before and after the roof opens to the moon.
