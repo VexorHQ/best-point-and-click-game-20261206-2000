@@ -1,25 +1,28 @@
-// puzzle-state.js — the puzzle itself: what the keeper has done, what he
+// puzzle-state.js — the puzzle itself: what the botanist has done, what she
 // carries, and what each click means. Every transition returns the line the
-// keeper says and the objective that follows it. A wrong order always answers
-// with a hint, never a dead end: there is no soft-lock in this room.
+// botanist says and the objective that follows it. A wrong order always
+// answers with a hint, never a dead end: there is no soft-lock in this
+// greenhouse. Water and fertilizer can be given in either order; the bloom
+// needs both, then the roof.
 
 import { DIALOGUE, OBJECTIVES } from './dialogue-lines.js';
 
-// A fresh game: the lamp unexamined, the wick in the drawer, the can empty.
+// A fresh game: the orchid unexamined, the fertilizer on the rack, the can
+// empty.
 export function freshPuzzleState() {
   return {
     screen: 'title', // title | playing | ending | won
-    examinedLamp: false,
-    hasWick: false,
+    examinedOrchid: false,
+    hasFertilizer: false,
     canFull: false,
-    wickFitted: false,
-    oilPoured: false,
-    lit: false,
-    selectedItem: null, // null | 'jerrycan' | 'wick'
-    focusedHotspot: 'lamp',
+    fertilizerApplied: false,
+    watered: false,
+    bloomed: false,
+    selectedItem: null, // null | 'wateringcan' | 'fertilizer'
+    focusedHotspot: 'orchid',
     hoveredHotspot: null,
     moves: 0,
-    endingProgress: 0, // 0..1 while the beam sweeps and the ship turns
+    endingProgress: 0, // 0..1 while the roof opens and the orchid blooms
     dialogue: DIALOGUE.intro,
     objective: OBJECTIVES.start,
   };
@@ -27,12 +30,12 @@ export function freshPuzzleState() {
 
 // The objective line that matches the current flags.
 export function objectiveFor(state) {
-  if (state.lit) return OBJECTIVES.lit;
-  if (state.oilPoured) return OBJECTIVES.oilPoured;
-  if (state.wickFitted) return OBJECTIVES.wickFitted;
+  if (state.bloomed) return OBJECTIVES.bloomed;
+  if (state.watered) return OBJECTIVES.watered;
+  if (state.fertilizerApplied) return OBJECTIVES.fertilizerApplied;
   if (state.canFull) return OBJECTIVES.canFull;
-  if (state.hasWick) return OBJECTIVES.haveWick;
-  if (state.examinedLamp) return OBJECTIVES.diagnosed;
+  if (state.hasFertilizer) return OBJECTIVES.haveFertilizer;
+  if (state.examinedOrchid) return OBJECTIVES.diagnosed;
   return OBJECTIVES.start;
 }
 
@@ -43,66 +46,68 @@ function answer(state, dialogue) {
   return { dialogue, objective: state.objective };
 }
 
-// Clicking the lamp with nothing selected: examine it, or light it when
-// everything is ready, or say what is still missing.
-export function examineOrLightLamp(state) {
-  if (state.lit) return answer(state, DIALOGUE.lampLit);
-  if (!state.examinedLamp) {
-    state.examinedLamp = true;
-    return answer(state, DIALOGUE.examineLamp);
+// Clicking the orchid with nothing selected: examine it, or open the roof
+// when everything is ready, or say what is still missing.
+export function examineOrOpenOrchid(state) {
+  if (state.bloomed) return answer(state, DIALOGUE.orchidBloomed);
+  if (!state.examinedOrchid) {
+    state.examinedOrchid = true;
+    return answer(state, DIALOGUE.examineOrchid);
   }
-  if (!state.wickFitted) {
-    return answer(state, state.hasWick ? DIALOGUE.lampHaveWick : DIALOGUE.lampNeedWick);
+  if (!state.fertilizerApplied || !state.watered) {
+    if (!state.fertilizerApplied && !state.watered) {
+      return answer(state, state.hasFertilizer ? DIALOGUE.orchidHaveFertilizer : DIALOGUE.orchidNeedFertilizer);
+    }
+    if (!state.watered) {
+      return answer(state, state.canFull ? DIALOGUE.orchidNeedWater : DIALOGUE.canEmpty);
+    }
+    return answer(state, DIALOGUE.waterBeforeFertilizer);
   }
-  if (!state.oilPoured) {
-    return answer(state, state.canFull ? DIALOGUE.lampNeedOil : DIALOGUE.oilCanEmpty);
-  }
-  return lightLamp(state);
+  return openRoof(state);
 }
 
-// Using the wick on the lamp: fit it, or say why it cannot be fitted.
-export function useWickOnLamp(state) {
-  if (state.wickFitted) return answer(state, DIALOGUE.wickAlreadyFitted);
-  if (!state.hasWick) return answer(state, DIALOGUE.noWickYet);
-  state.wickFitted = true;
+// Using the fertilizer on the orchid: apply it, or say why it cannot be.
+export function useFertilizerOnOrchid(state) {
+  if (state.fertilizerApplied) return answer(state, DIALOGUE.fertilizerAlreadyApplied);
+  if (!state.hasFertilizer) return answer(state, DIALOGUE.noFertilizerYet);
+  state.fertilizerApplied = true;
   state.selectedItem = null;
-  return answer(state, DIALOGUE.fitWick);
+  return answer(state, DIALOGUE.applyFertilizer);
 }
 
-// Using the jerrycan on the lamp: pour the oil, or say what is missing.
-export function useCanOnLamp(state) {
-  if (state.oilPoured) return answer(state, DIALOGUE.oilAlreadyPoured);
-  if (!state.wickFitted) return answer(state, DIALOGUE.oilBeforeWick);
-  if (!state.canFull) return answer(state, DIALOGUE.canEmptyPour);
-  state.oilPoured = true;
+// Using the watering can on the orchid: water it, or say what is missing.
+export function useCanOnOrchid(state) {
+  if (state.watered) return answer(state, DIALOGUE.waterAlreadyGiven);
+  if (!state.canFull) return answer(state, DIALOGUE.canEmptyWater);
+  state.watered = true;
   state.canFull = false; // the can is empty again once poured
   state.selectedItem = null;
-  return answer(state, DIALOGUE.pourOil);
+  return answer(state, DIALOGUE.waterOrchid);
 }
 
-// The workbench drawer: take the spare wick, once.
-export function openWorkbench(state) {
-  if (state.hasWick) return answer(state, DIALOGUE.drawerEmpty);
-  state.hasWick = true;
-  return answer(state, DIALOGUE.takeWick);
+// The seed rack: take the liquid fertilizer, once.
+export function openRack(state) {
+  if (state.hasFertilizer) return answer(state, DIALOGUE.rackEmpty);
+  state.hasFertilizer = true;
+  return answer(state, DIALOGUE.takeFertilizer);
 }
 
-// The oil tank: fill the jerrycan, once, until it is poured.
+// The rain tank: fill the watering can, once, until it is poured.
 export function fillAtTank(state) {
   if (state.canFull) return answer(state, DIALOGUE.canAlreadyFull);
   state.canFull = true;
   return answer(state, DIALOGUE.fillCan);
 }
 
-// The lamp is lit: the room changes state, the beam starts sweeping and the
-// ending timeline runs. The dialogue lines for the ending are spoken in
+// The roof is opened: the room changes state, the moonlight comes in and
+// the ending timeline runs. The dialogue lines for the ending are spoken in
 // order by the game loop as the timeline advances.
-export function lightLamp(state) {
-  state.lit = true;
+export function openRoof(state) {
+  state.bloomed = true;
   state.screen = 'ending';
   state.endingProgress = 0;
   state.selectedItem = null;
-  return answer(state, DIALOGUE.lampLit);
+  return answer(state, DIALOGUE.orchidBloomed);
 }
 
 // One interaction, resolved the way the player meant it: a selected
@@ -110,40 +115,40 @@ export function lightLamp(state) {
 export function interactWithHotspot(state, hotspotId) {
   if (state.screen !== 'playing') return null;
   const item = state.selectedItem;
-  if (hotspotId === 'lamp') {
-    if (item === 'wick') return useWickOnLamp(state);
-    if (item === 'jerrycan') return useCanOnLamp(state);
-    return examineOrLightLamp(state);
+  if (hotspotId === 'orchid') {
+    if (item === 'fertilizer') return useFertilizerOnOrchid(state);
+    if (item === 'wateringcan') return useCanOnOrchid(state);
+    return examineOrOpenOrchid(state);
   }
-  if (hotspotId === 'workbench') {
-    if (item === 'wick') return answer(state, DIALOGUE.itemOnBench);
-    if (item === 'jerrycan') return answer(state, DIALOGUE.itemOnBench);
-    return openWorkbench(state);
+  if (hotspotId === 'rack') {
+    if (item === 'fertilizer') return answer(state, DIALOGUE.itemOnRack);
+    if (item === 'wateringcan') return answer(state, DIALOGUE.itemOnRack);
+    return openRack(state);
   }
   if (hotspotId === 'tank') {
-    if (item === 'wick') return answer(state, DIALOGUE.wickOnTank);
-    if (item === 'jerrycan') return fillAtTank(state);
+    if (item === 'fertilizer') return answer(state, DIALOGUE.fertilizerOnTank);
+    if (item === 'wateringcan') return fillAtTank(state);
     return fillAtTank(state);
   }
   return null;
 }
 
-// The keeper remembers what happened: clicking him repeats a line that fits
-// the moment, never the same generic greeting twice in a row.
+// The botanist remembers what happened: clicking her repeats a line that
+// fits the moment, never the same generic greeting twice in a row.
 export function keeperLine(state) {
-  if (state.lit) return DIALOGUE.endingRest;
-  if (state.oilPoured) return DIALOGUE.lampLightReady;
-  if (state.wickFitted) return DIALOGUE.lampNeedOil;
+  if (state.bloomed) return DIALOGUE.endingRest;
+  if (state.watered) return DIALOGUE.orchidRoofReady;
+  if (state.fertilizerApplied) return DIALOGUE.orchidNeedWater;
   if (state.canFull) return DIALOGUE.canFull;
-  if (state.hasWick) return DIALOGUE.haveWick;
-  if (state.examinedLamp) return DIALOGUE.diagnosed;
+  if (state.hasFertilizer) return DIALOGUE.haveFertilizer;
+  if (state.examinedOrchid) return DIALOGUE.diagnosed;
   return DIALOGUE.keeperSelf;
 }
 
-// The ending timeline speaks its lines as the beam sweeps: 0-35% the beam,
-// 35-70% the ship turning, 70-100% the keeper breathing out.
+// The ending timeline speaks its lines as the roof opens: 0-35% the roof,
+// 35-70% the bloom opening, 70-100% the botanist breathing out.
 export function endingDialogueAt(progress) {
-  if (progress < 0.35) return DIALOGUE.endingBeam;
-  if (progress < 0.7) return DIALOGUE.endingShip;
+  if (progress < 0.35) return DIALOGUE.endingRoof;
+  if (progress < 0.7) return DIALOGUE.endingBloom;
   return DIALOGUE.endingRest;
 }

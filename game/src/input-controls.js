@@ -1,4 +1,4 @@
-// input-controls.js — mouse and keyboard for the lamp room. Clicks land on
+// input-controls.js — mouse and keyboard for the greenhouse. Clicks land on
 // the canvas, keys pick hotspots and inventory items, and the cursor says
 // what will answer before the player clicks. This file only translates raw
 // input into game calls; the puzzle decides what each call means.

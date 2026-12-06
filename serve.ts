@@ -33,6 +33,6 @@ const server = createServer((req, res) => {
 });
 
 server.listen(port, () => {
-  console.log(`Lampu Terakhir Tanjung Karang: http://localhost:${port}/`);
+  console.log(`Bunga Terakhir Rumah Kaca: http://localhost:${port}/`);
   console.log(`Shots: ${['cover', 'mid', 'late', 'end'].map((s) => `http://localhost:${port}/index.html?shot=${s}`).join(' ')}`);
 });

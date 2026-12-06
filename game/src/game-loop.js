@@ -1,4 +1,4 @@
-// game-loop.js — the lamp room running. Owns the state, the animation loop,
+// game-loop.js — the greenhouse running. Owns the state, the animation loop,
 // the DOM (objective, dialogue, inventory, labels, title and ending screens)
 // and the deterministic shot presets the screenshots are taken from. The
 // puzzle rules live in puzzle-state.js; this file only runs them and shows
@@ -11,8 +11,6 @@ import {
   SHOT_DT,
   SHOT_SEED,
   ENDING_SECONDS,
-  SHIP_HOME,
-  SHIP_TURNED,
 } from './game-config.js';
 import { DIALOGUE, OBJECTIVES, HELP_LINE } from './dialogue-lines.js';
 import { HOTSPOTS, HOTSPOT_ORDER, hotspotAt, keeperAt } from './hotspot-definitions.js';
@@ -26,40 +24,34 @@ import {
 } from './puzzle-state.js';
 import {
   createPaintedBackdrop,
-  drawDrawerWick,
-  drawFloorJerrycan,
-  drawLensWickAndOil,
-  drawShip,
+  drawShelfFertilizer,
+  drawFloorWateringCan,
+  drawOrchidFertilizerAndWater,
+  drawBloom,
   drawRain,
-  drawSeaShimmer,
-  drawLampLight,
+  drawMoonShimmer,
+  drawBloomLight,
   drawHotspotPulse,
 } from './painted-scene.js';
-import { drawKeeper } from './keeper-sprite.js';
+import { drawKeeper } from './botanist-sprite.js';
 import { attachInputControls } from './input-controls.js';
-
-// The beam angle that points from the lens at the ship once it has turned.
-const END_BEAM_ANGLE = Math.atan2(
-  SHIP_TURNED.y - 196,
-  SHIP_TURNED.x - 640,
-);
 
 // Shot presets: exact game states, stepped with a fixed timestep, so each
 // screenshot is the same render every time it is taken.
 const SHOT_PRESETS = {
-  cover: { examinedLamp: true, hasWick: true, dialogue: DIALOGUE.takeWick, time: 1.2 },
-  mid: { examinedLamp: true, hasWick: true, canFull: true, dialogue: DIALOGUE.fillCan, time: 1.2 },
+  cover: { examinedOrchid: true, hasFertilizer: true, dialogue: DIALOGUE.takeFertilizer, time: 1.2 },
+  mid: { examinedOrchid: true, hasFertilizer: true, canFull: true, dialogue: DIALOGUE.fillCan, time: 1.2 },
   late: {
-    examinedLamp: true, hasWick: true, canFull: false, wickFitted: true, oilPoured: true,
-    dialogue: DIALOGUE.pourOil, time: 1.2,
+    examinedOrchid: true, hasFertilizer: true, canFull: false, fertilizerApplied: true, watered: true,
+    dialogue: DIALOGUE.waterOrchid, time: 1.2,
   },
   end: {
-    examinedLamp: true, hasWick: true, canFull: false, wickFitted: true, oilPoured: true,
-    lit: true, screen: 'won', endingProgress: 1, dialogue: DIALOGUE.endingRest, time: 2.4,
+    examinedOrchid: true, hasFertilizer: true, canFull: false, fertilizerApplied: true, watered: true,
+    bloomed: true, screen: 'won', endingProgress: 1, dialogue: DIALOGUE.endingRest, time: 2.4,
   },
 };
 
-export function createLighthouseGame(root, options = {}) {
+export function createGreenhouseGame(root, options = {}) {
   const canvas = root.querySelector('#scene');
   const ctx = canvas.getContext('2d');
   const objectiveEl = root.querySelector('#objective-text');
@@ -126,10 +118,10 @@ export function createLighthouseGame(root, options = {}) {
 
   function inventoryKey() {
     return [
-      state.hasWick ? 'w' : '-',
-      state.canFull ? 'f' : '-',
-      state.wickFitted ? 'p' : '-',
-      state.oilPoured ? 'o' : '-',
+      state.hasFertilizer ? 'f' : '-',
+      state.canFull ? 'w' : '-',
+      state.fertilizerApplied ? 'p' : '-',
+      state.watered ? 'a' : '-',
       state.selectedItem ?? '-',
     ].join('');
   }
@@ -148,13 +140,13 @@ export function createLighthouseGame(root, options = {}) {
       lastInventoryKey = key;
       for (const itemId of ITEM_ORDER) {
         const item = ITEMS[itemId];
-        const owned = itemId === 'jerrycan' ? true : state.hasWick;
+        const owned = itemId === 'wateringcan' ? true : state.hasFertilizer;
         const { slot, icon, name } = slotEls[itemId];
         drawItemIcon(icon, itemId, state);
         slot.classList.toggle('owned', owned);
         slot.classList.toggle('selected', state.selectedItem === itemId);
         slot.setAttribute('aria-label', item.name);
-        if (itemId === 'jerrycan') {
+        if (itemId === 'wateringcan') {
           name.textContent = state.canFull ? item.fullLabel : item.emptyLabel;
         } else {
           name.textContent = owned ? item.fullLabel : '???';
@@ -170,30 +162,20 @@ export function createLighthouseGame(root, options = {}) {
     titleScreen.classList.toggle('hidden', state.screen !== 'title');
     endScreen.classList.toggle('hidden', state.screen !== 'won');
     if (state.screen === 'won') {
-      endStats.textContent = `Diselesaikan dalam ${state.moves} langkah. ${SHIP_TURNED.x > SHIP_HOME.x ? 'Kapal berbelok menjauhi karang.' : ''}`;
+      endStats.textContent = `Diselesaikan dalam ${state.moves} langkah. Anggrek mekar di bawah cahaya bulan.`;
     }
-    speakerEl.textContent = state.screen === 'title' ? GAME_TITLE : 'Darma';
-  }
-
-  function beamAngle() {
-    if (!state.lit) return 0;
-    if (shotMode === 'end') return END_BEAM_ANGLE;
-    if (state.screen === 'won') return END_BEAM_ANGLE;
-    // While the ending runs the beam sweeps from the ship's old course to
-    // its new one; once won it rests on the turned ship.
-    const sweep = Math.sin(timeSeconds * 0.55) * 0.32;
-    return END_BEAM_ANGLE * state.endingProgress + sweep * (1 - state.endingProgress);
+    speakerEl.textContent = state.screen === 'title' ? GAME_TITLE : 'Laras';
   }
 
   function render() {
     ctx.drawImage(backdrop.canvas, 0, 0);
-    drawSeaShimmer(ctx, timeSeconds);
+    drawMoonShimmer(ctx, timeSeconds);
     drawRain(ctx, backdrop.rain, timeSeconds);
-    drawShip(ctx, state.endingProgress);
-    drawDrawerWick(ctx, state.hasWick);
-    drawLampLight(ctx, state.lit, timeSeconds, beamAngle());
-    drawLensWickAndOil(ctx, state.wickFitted, state.oilPoured);
-    drawFloorJerrycan(ctx, state.canFull);
+    drawBloom(ctx, state.endingProgress);
+    drawShelfFertilizer(ctx, state.hasFertilizer);
+    drawBloomLight(ctx, state.bloomed, timeSeconds, state.endingProgress);
+    drawOrchidFertilizerAndWater(ctx, state.fertilizerApplied, state.watered);
+    drawFloorWateringCan(ctx, state.canFull);
     const reach = reachTimer > 0 ? Math.sin((reachTimer / 0.6) * Math.PI) : 0;
     drawKeeper(ctx, timeSeconds, reach);
     if (state.screen === 'playing') {
@@ -212,7 +194,7 @@ export function createLighthouseGame(root, options = {}) {
       state.dialogue = endingDialogueAt(state.endingProgress);
       if (state.endingProgress >= 1) {
         state.screen = 'won';
-        state.objective = OBJECTIVES.lit;
+        state.objective = OBJECTIVES.bloomed;
       }
     }
   }
@@ -238,8 +220,8 @@ export function createLighthouseGame(root, options = {}) {
 
   // A shot preset: set the exact state, step it with fixed timesteps, render
   // once, and stop. No wall clock, no Math.random in this path. The big end
-  // overlay is hidden in shot mode so the lit lamp, the beam and the turned
-  // ship stay visible in the frame.
+  // overlay is hidden in shot mode so the blooming orchid stays visible in
+  // the frame.
   function applyShotPreset(name) {
     const preset = SHOT_PRESETS[name];
     if (!preset) return false;
@@ -253,7 +235,7 @@ export function createLighthouseGame(root, options = {}) {
     lastDialogue = '';
     lastObjective = '';
     lastInventoryKey = '';
-    // Step a fixed number of frames so rain, shimmer and flicker settle at
+    // Step a fixed number of frames so rain, shimmer and glow settle at
     // the same values on every run.
     for (let i = 0; i < 72; i++) step(SHOT_DT);
     timeSeconds = preset.time;
@@ -288,8 +270,8 @@ export function createLighthouseGame(root, options = {}) {
         return;
       }
       if (state.screen !== 'playing') return;
-      // The keeper stands in front of the pedestal, so he answers first
-      // where the two overlap; the pedestal's visible edges still mean lamp.
+      // The botanist stands in front of the table, so she answers first
+      // where the two overlap; the table's visible edges still mean orchid.
       if (keeperAt(x, y)) {
         state.dialogue = keeperLine(state);
         state.moves += 1;
@@ -347,8 +329,8 @@ export function createLighthouseGame(root, options = {}) {
     },
     selectItem(itemId) {
       if (state.screen !== 'playing') return;
-      if (itemId === 'wick' && !state.hasWick) {
-        state.dialogue = DIALOGUE.noWickYet;
+      if (itemId === 'fertilizer' && !state.hasFertilizer) {
+        state.dialogue = DIALOGUE.noFertilizerYet;
         syncDom();
         return;
       }
@@ -395,8 +377,8 @@ export function createLighthouseGame(root, options = {}) {
   }
 
   // Debug handle for the playtest: state and the same calls a player makes.
-  window.__tanjungkarang = game;
-  window.__tanjungkarang.version = 1;
+  window.__rumahkaca = game;
+  window.__rumahkaca.version = 1;
   return game;
 }
 
