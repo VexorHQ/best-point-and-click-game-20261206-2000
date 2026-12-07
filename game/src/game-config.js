@@ -49,7 +49,7 @@ export const PALETTE = {
 // the flower), rectangles for the seed rack and the rain tank. The dialogue
 // plate covers the canvas below y=568, so every hotspot sits above it.
 export const HOTSPOT_GEOMETRY = {
-  orchid: { kind: 'circle', cx: 640, cy: 196, r: 52 },
+  orchid: { kind: 'circle', cx: 640, cy: 296, r: 52 },
   // The rack sits a little further back now: its chart hangs higher on the
   // wall (y 196) while the shelves and table stay on the floor line, so the
   // whole rect covers chart, shelves and table.
@@ -76,8 +76,8 @@ export const KEEPER_HEIGHT = 224;
 
 // The bloom as it opens, before and after the roof opens to the moon.
 // Home is the closed bud; opened is the flower in full bloom, glowing.
-export const BLOOM_HOME = { x: 640, y: 196, angle: 0 };
-export const BLOOM_OPENED = { x: 640, y: 196, angle: 0 };
+export const BLOOM_HOME = { x: 640, y: 296, angle: 0 };
+export const BLOOM_OPENED = { x: 640, y: 296, angle: 0 };
 
 // Where the filled watering can stands on the floor beside the tank, once
 // the player has filled it: a visible change in the room, not just the strip.

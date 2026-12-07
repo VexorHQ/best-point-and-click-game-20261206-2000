@@ -121,6 +121,9 @@ export function drawItemIcon(canvas, itemId, state) {
   if (itemId === 'wateringcan') {
     drawWateringCanIcon(ctx, 0, 0, canvas.width, canvas.height, state.canFull);
   } else {
-    drawFertilizerIcon(ctx, 0, 0, canvas.width, canvas.height, state.hasFertilizer);
+    // Once applied, the bottle is empty: the strip must not still show
+    // a full bottle after the fertilizer is gone.
+    drawFertilizerIcon(ctx, 0, 0, canvas.width, canvas.height,
+      state.hasFertilizer && !state.fertilizerApplied);
   }
 }

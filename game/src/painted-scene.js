@@ -24,7 +24,7 @@ import { mulberry32 } from './seeded-random.js';
 import { drawWateringCanIcon } from './inventory-items.js';
 
 const WINDOW_ARCH = { x: 360, y: 44, w: 560, h: 316 };
-const ORCHID = { cx: 640, cy: 196, r: 108 };
+const ORCHID = { cx: 640, cy: 296, r: 108 };
 
 // Rain drops on the glass, seeded once: each has an x, a y offset, a speed
 // factor, its own faintness and its own width — so the rain varies in
@@ -282,6 +282,27 @@ function paintGarden(ctx) {
   ctx.beginPath();
   ctx.ellipse(840, 344, 120, 20, 0, 0, Math.PI * 2);
   ctx.fill();
+  // Low fog drifting over the garden: three pale bands that soften
+  // the far ridge and push the cottages and pines into depth.
+  for (const [fx, fy, fw, fh, fa] of [
+    [560, 318, 200, 10, 0.10], [780, 332, 260, 12, 0.12], [640, 348, 300, 14, 0.09],
+  ]) {
+    ctx.fillStyle = `rgba(200,220,235,${fa})`;
+    ctx.beginPath();
+    ctx.ellipse(fx, fy, fw, fh, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Two more mid-ground pines, half-lost in the fog.
+  ctx.fillStyle = '#122e22';
+  for (const [px, py, ph] of [[660, 354, 18], [700, 356, 15]]) {
+    ctx.beginPath();
+    ctx.moveTo(px, py - ph);
+    ctx.lineTo(px - ph * 0.42, py - ph * 0.45);
+    ctx.lineTo(px + ph * 0.42, py - ph * 0.45);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(px - 1.5, py - ph * 0.22, 3, ph * 0.22);
+  }
   // Fireflies over the garden.
   ctx.fillStyle = 'rgba(255,217,122,0.7)';
   for (const [fx, fy] of [[520, 330], [700, 342], [820, 322], [880, 344]]) {
@@ -445,14 +466,14 @@ function paintOrchidTable(ctx) {
   ctx.beginPath();
   ctx.moveTo(548, 376);
   ctx.lineTo(732, 376);
-  ctx.lineTo(696, 522);
-  ctx.lineTo(584, 522);
+  ctx.lineTo(720, 522);
+  ctx.lineTo(560, 522);
   ctx.closePath();
   ctx.fill();
   // Wood grain on the front panel: faint wavy vertical fibres following
   // the panel's taper, plus two plank seams, a dark edge trim and a small
   // brass leaf inlay — the panel no longer reads as a flat slab.
-  const panelEdge = (t) => [548 + t * 36, 732 - t * 36];
+  const panelEdge = (t) => [548 + t * 12, 732 - t * 12];
   ctx.strokeStyle = 'rgba(0,0,0,0.14)';
   ctx.lineWidth = 1;
   for (const f of [0.18, 0.34, 0.5, 0.66, 0.82]) {
@@ -492,9 +513,9 @@ function paintOrchidTable(ctx) {
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(548, 376);
-  ctx.lineTo(584, 522);
+  ctx.lineTo(560, 522);
   ctx.moveTo(732, 376);
-  ctx.lineTo(696, 522);
+  ctx.lineTo(720, 522);
   ctx.stroke();
   // Small brass leaf inlay in the centre of the panel.
   ctx.fillStyle = PALETTE.brass;
@@ -560,32 +581,40 @@ function paintOrchidTable(ctx) {
   // The stem, rising from the pot to the flower head. It starts below the
   // window, so only the stem — never the pot — stands against the glass.
   ctx.strokeStyle = PALETTE.leafDark;
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(640, 358);
-  ctx.quadraticCurveTo(632, 290, 640, 216);
+  ctx.quadraticCurveTo(634, 342, 640, 322);
   ctx.stroke();
-  // Leaves along the stem.
+  // Pale highlight down the stem's moon side, so it reads as a stalk.
+  ctx.strokeStyle = 'rgba(127,176,105,0.7)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(643, 356);
+  ctx.quadraticCurveTo(638, 342, 643, 324);
+  ctx.stroke();
+  // Leaves along the short stem, hugging the pot.
   ctx.fillStyle = PALETTE.leaf;
   ctx.beginPath();
-  ctx.ellipse(622, 332, 16, 7, -0.5, 0, Math.PI * 2);
-  ctx.ellipse(658, 314, 16, 7, 0.5, 0, Math.PI * 2);
+  ctx.ellipse(616, 340, 18, 8, -0.5, 0, Math.PI * 2);
+  ctx.ellipse(664, 332, 18, 8, 0.5, 0, Math.PI * 2);
   ctx.fill();
   // The closed bud: dull, drooping petals, the flower waiting.
   ctx.fillStyle = '#7d5a7d';
   ctx.beginPath();
-  ctx.ellipse(640, 196, 26, 40, 0, 0, Math.PI * 2);
+  ctx.ellipse(640, 296, 26, 40, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#5e425e';
   ctx.beginPath();
-  ctx.ellipse(628, 200, 12, 28, -0.3, 0, Math.PI * 2);
-  ctx.ellipse(652, 200, 12, 28, 0.3, 0, Math.PI * 2);
+  ctx.ellipse(628, 300, 12, 28, -0.3, 0, Math.PI * 2);
+  ctx.ellipse(652, 300, 12, 28, 0.3, 0, Math.PI * 2);
   ctx.fill();
   // A faint ring of unopened sepals.
   ctx.strokeStyle = 'rgba(232,238,247,0.25)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(640, 196, 34, 0, Math.PI * 2);
+  ctx.arc(640, 296, 34, 0, Math.PI * 2);
   ctx.stroke();
 }
 
@@ -636,24 +665,49 @@ function paintSeedRack(ctx) {
     ctx.ellipse(px + 17, py + 13, 5, 8, 0.4, 0, Math.PI * 2);
     ctx.fill();
   }
-  // A small watering can and a trowel on the table, both whole and clear
-  // of the packets above them.
-  ctx.fillStyle = '#3a3f45';
-  ctx.fillRect(330, 438, 44, 24);
-  ctx.fillRect(368, 444, 18, 6);
+  // Two stacked books on the left of the table, a small grey watering
+  // can on the right, and a trowel between them — each one a whole,
+  // readable object, none of them a stray triangle or box.
   ctx.fillStyle = '#7d2e2a';
+  ctx.fillRect(112, 448, 62, 14);
+  ctx.fillStyle = '#f3e6c8';
+  ctx.fillRect(116, 452, 54, 6);
+  ctx.fillStyle = '#2c5a44';
+  ctx.fillRect(118, 436, 52, 12);
+  ctx.fillStyle = '#f3e6c8';
+  ctx.fillRect(122, 439, 44, 5);
+  // Small grey watering can: body, spout and handle.
+  ctx.fillStyle = '#4a4f55';
   ctx.beginPath();
-  ctx.moveTo(120, 462);
-  ctx.lineTo(150, 446);
-  ctx.lineTo(176, 462);
+  ctx.roundRect(330, 438, 36, 24, 4);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(366, 444);
+  ctx.lineTo(384, 434);
+  ctx.lineTo(384, 446);
+  ctx.lineTo(366, 452);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = '#9aa2ab';
+  ctx.strokeStyle = '#2e3236';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(348, 436, 10, Math.PI, 0);
+  ctx.stroke();
+  // Trowel: brown handle, silver blade.
+  ctx.strokeStyle = '#6b4a2a';
   ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(200, 450);
-  ctx.lineTo(226, 462);
+  ctx.moveTo(196, 446);
+  ctx.lineTo(214, 456);
   ctx.stroke();
+  ctx.fillStyle = '#9aa2ab';
+  ctx.beginPath();
+  ctx.moveTo(214, 456);
+  ctx.lineTo(232, 450);
+  ctx.lineTo(226, 462);
+  ctx.lineTo(210, 462);
+  ctx.closePath();
+  ctx.fill();
   // A wall chart above the rack: the orchid's yearly cycle, pinned to
   // the wall with a brass pin. Big enough to read at 720p: a 17 px title,
   // four labelled stages along the curve, and a small moon over the
@@ -798,14 +852,21 @@ function paintRainTank(ctx) {
   ctx.fill();
   ctx.fillStyle = 'rgba(30,60,90,0.5)';
   ctx.fillRect(922, 432, 12, 18);
-  // Tap at the front, with a drip tray.
+  // Tap at the front: a brass pipe runs down the barrel's face into
+  // the tap body, the spout points down with a droplet, and the drip
+  // tray sits on the floor under it — nothing floats.
   ctx.fillStyle = PALETTE.brass;
-  ctx.fillRect(1000, 512, 44, 12);
+  ctx.fillRect(1018, 468, 8, 44);
+  ctx.fillRect(1000, 508, 44, 10);
+  ctx.fillRect(1018, 518, 8, 14);
   ctx.beginPath();
-  ctx.arc(1022, 528, 7, 0, Math.PI * 2);
+  ctx.arc(1022, 536, 4, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(168,216,240,0.9)';
+  ctx.beginPath();
+  ctx.arc(1022, 540, 3.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#3a2a16';
-  ctx.fillRect(990, 528, 64, 8);
+  ctx.fillRect(986, 544, 72, 6);
   // Short wooden feet under the barrel, so it stands on the floor.
   ctx.fillStyle = '#3a2a16';
   ctx.fillRect(916, 518, 20, 16);
@@ -835,6 +896,13 @@ function paintRainTank(ctx) {
   ctx.beginPath();
   ctx.arc(1120, 418, 3, 0, Math.PI * 2);
   ctx.fill();
+  // A loose tail of rope hangs down from the coil.
+  ctx.strokeStyle = '#a8875a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(1126, 456);
+  ctx.quadraticCurveTo(1132, 470, 1124, 482);
+  ctx.stroke();
   // Contact shadow under the barrel, cast a little to the left — the moon
   // is up on the right — then the water puddle on the floor.
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
@@ -903,13 +971,14 @@ function paintHangingPlants(ctx) {
 function paintPaperTexture(ctx, seed) {
   const random = mulberry32(seed + 99);
   ctx.save();
-  for (let i = 0; i < 900; i++) {
-    ctx.fillStyle = `rgba(243,230,200,${0.015 + random() * 0.03})`;
-    ctx.fillRect(random() * CANVAS_WIDTH, random() * CANVAS_HEIGHT, 1.6, 1.6);
+  for (let i = 0; i < 1500; i++) {
+    ctx.fillStyle = `rgba(243,230,200,${0.015 + random() * 0.035})`;
+    ctx.fillRect(random() * CANVAS_WIDTH, random() * CANVAS_HEIGHT, 1.8, 1.8);
   }
-  ctx.strokeStyle = 'rgba(243,230,200,0.03)';
+  // Longer, wavier fibres: the paper grain reads hand-made, not digital noise.
+  ctx.strokeStyle = 'rgba(243,230,200,0.045)';
   ctx.lineWidth = 7;
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 40; i++) {
     const x = random() * CANVAS_WIDTH;
     const y = random() * CANVAS_HEIGHT;
     ctx.beginPath();
@@ -1131,13 +1200,25 @@ export function drawMoonbeam(ctx, timeSeconds, bloomed) {
   ctx.beginPath();
   ctx.ellipse(640, 366, 90, 26, 0, 0, Math.PI * 2);
   ctx.fill();
-  const halo = ctx.createRadialGradient(640, 196, 6, 640, 196, 84);
+  const halo = ctx.createRadialGradient(640, 296, 6, 640, 296, 84);
   halo.addColorStop(0, `rgba(232,168,240,${0.22 * breathe})`);
   halo.addColorStop(1, 'rgba(232,168,240,0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(640, 196, 84, 0, Math.PI * 2);
+  ctx.arc(640, 296, 84, 0, Math.PI * 2);
   ctx.fill();
+  // Dust motes drifting inside the god ray itself, from the moon to the
+  // pot — the beam is lit air, not a flat diagonal stain.
+  for (let i = 0; i < 14; i++) {
+    const f = i / 13;
+    const dx = 862 + (640 - 862) * f + Math.sin(i * 2.3) * 12;
+    const dy = 92 + (360 - 92) * f;
+    const a = 0.18 + 0.16 * Math.abs(Math.sin(timeSeconds * 0.9 + i * 1.7));
+    ctx.fillStyle = `rgba(244,232,194,${a})`;
+    ctx.beginPath();
+    ctx.arc(dx, dy, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -1150,18 +1231,18 @@ export function drawOrchidCare(ctx, fertilizerApplied, watered, timeSeconds) {
   // Upright, brighter leaves over the drooping ones in the backdrop.
   ctx.fillStyle = '#6fae7d';
   ctx.beginPath();
-  ctx.ellipse(616, 320, 7, 18, -0.35, 0, Math.PI * 2);
-  ctx.ellipse(664, 304, 7, 18, 0.35, 0, Math.PI * 2);
+  ctx.ellipse(614, 338, 7, 18, -0.35, 0, Math.PI * 2);
+  ctx.ellipse(666, 330, 7, 18, 0.35, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#8cc79a';
   ctx.beginPath();
-  ctx.ellipse(640, 310, 6, 16, 0, 0, Math.PI * 2);
+  ctx.ellipse(640, 334, 6, 16, 0, 0, Math.PI * 2);
   ctx.fill();
   // Twinkling sparkles around the pot and stem.
   for (let i = 0; i < 7; i++) {
     const a = timeSeconds * 1.4 + i * 2.4;
     const sx = 640 + Math.cos(a) * (34 + (i % 3) * 14);
-    const sy = 330 - (i % 4) * 16 + Math.sin(a * 0.7) * 4;
+    const sy = 348 - (i % 4) * 16 + Math.sin(a * 0.7) * 4;
     const alpha = 0.35 + 0.35 * Math.sin(timeSeconds * 2.2 + i * 1.9);
     ctx.strokeStyle = `rgba(255,217,122,${Math.max(0, alpha)})`;
     ctx.lineWidth = 1.5;
@@ -1306,25 +1387,39 @@ export function drawLightLayer(ctx, timeSeconds, bloomed, progress) {
   ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
   // 2) Long soft shadows, all cast toward the lower left, away from the
   // moon at the upper right: the table's, Laras's, and the barrel's.
-  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  // They are darker and longer now, so the lighting reads as one moon
+  // dramatising the room instead of a flat wash.
+  ctx.fillStyle = 'rgba(0,0,0,0.27)';
   ctx.beginPath();
-  ctx.ellipse(566, 540, 86, 7, -0.1, 0, Math.PI * 2);
+  ctx.ellipse(556, 540, 108, 8, -0.1, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.ellipse(428, 542, 66, 6, -0.08, 0, Math.PI * 2);
+  ctx.ellipse(420, 542, 82, 7, -0.08, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.ellipse(948, 540, 104, 7, -0.1, 0, Math.PI * 2);
+  ctx.ellipse(940, 540, 122, 8, -0.1, 0, Math.PI * 2);
   ctx.fill();
+  // Pale rim light on the moon side of the table panel and the barrel:
+  // the same moon that rims Laras rims the furniture.
+  ctx.strokeStyle = 'rgba(244,232,194,0.35)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(730, 380);
+  ctx.lineTo(718, 518);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(1156, 410);
+  ctx.lineTo(1154, 514);
+  ctx.stroke();
   // 3) Dust motes drifting inside the moonbeam, from the moon to the pot.
-  for (let i = 0; i < 12; i++) {
-    const f = ((i * 0.083 + timeSeconds * 0.02) % 1);
-    const mx = 862 + (640 - 862) * f + Math.sin(timeSeconds * 0.6 + i * 2.1) * 12;
+  for (let i = 0; i < 26; i++) {
+    const f = ((i * 0.038 + timeSeconds * 0.02) % 1);
+    const mx = 862 + (640 - 862) * f + Math.sin(timeSeconds * 0.6 + i * 2.1) * 14;
     const my = 92 + (360 - 92) * f;
-    const a = 0.1 + 0.14 * Math.abs(Math.sin(timeSeconds * 1.3 + i * 1.7));
+    const a = 0.16 + 0.2 * Math.abs(Math.sin(timeSeconds * 1.3 + i * 1.7));
     ctx.fillStyle = `rgba(244,232,194,${a})`;
     ctx.beginPath();
-    ctx.arc(mx, my, 1.6, 0, Math.PI * 2);
+    ctx.arc(mx, my, 2.0, 0, Math.PI * 2);
     ctx.fill();
   }
   // 4) The orchid's glow washing back over the room once it blooms,

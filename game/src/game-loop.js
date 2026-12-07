@@ -145,7 +145,9 @@ export function createGreenhouseGame(root, options = {}) {
       lastInventoryKey = key;
       for (const itemId of ITEM_ORDER) {
         const item = ITEMS[itemId];
-        const owned = itemId === 'wateringcan' ? true : state.hasFertilizer;
+        const owned = itemId === 'wateringcan'
+          ? true
+          : state.hasFertilizer && !state.fertilizerApplied;
         const { slot, icon, name } = slotEls[itemId];
         drawItemIcon(icon, itemId, state);
         slot.classList.toggle('owned', owned);
@@ -153,8 +155,10 @@ export function createGreenhouseGame(root, options = {}) {
         slot.setAttribute('aria-label', item.name);
         if (itemId === 'wateringcan') {
           name.textContent = state.canFull ? item.fullLabel : item.emptyLabel;
+        } else if (state.fertilizerApplied) {
+          name.textContent = 'Pupuk cair (habis)';
         } else {
-          name.textContent = owned ? item.fullLabel : '???';
+          name.textContent = state.hasFertilizer ? item.fullLabel : '???';
         }
       }
     }

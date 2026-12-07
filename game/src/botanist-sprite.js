@@ -7,14 +7,15 @@
 // head 0–36, neck 36–46 (short, 12 wide), torso 46–124, legs 124–204,
 // boots 204–220. Legs are ~36% of her height and the torso ~35% — an
 // adult's balance, not a doll's: no stick legs under a slab torso, no
-// long thin neck. Her face is built on a centre line: eyes, brows, nose
-// and mouth are all mirrored around x=0, so the face cannot drift
-// asymmetric. Light: the moon stands at the upper right of the window,
-// so her rim light falls on the RIGHT edge of her hair and shoulder
-// only — never across her face, so it can never read as a headphone or
-// a white ear. Her soft shadow is cast to the lower left, away from
-// the moon. When the orchid blooms, its magenta glow kisses her
-// orchid side instead.
+// long thin neck. She does NOT face the camera in an A-pose: her body
+// turns three-quarters toward the orchid on her right, her head is
+// turned the same way (face shifted +4), her right arm reaches toward
+// the flower at rest, and her left arm hangs. Light: the moon stands
+// at the upper right of the window, so her rim light falls on the
+// RIGHT edge of her hair and shoulder only — never across her face, so
+// it can never read as a headphone or a white ear. Her soft shadow is
+// cast long to the lower left, away from the moon. When the orchid
+// blooms, its magenta glow kisses her orchid side instead.
 
 import { KEEPER_FOOT, KEEPER_HEIGHT, PALETTE } from './game-config.js';
 
@@ -30,9 +31,9 @@ export function drawKeeper(ctx, timeSeconds, reach, bloomed = false) {
   // Her soft shadow, cast to the lower left, away from the moon at the
   // upper right — drawn first, so the mat and her boots sit on top of it.
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
   ctx.beginPath();
-  ctx.ellipse(footX - 48, footY - 4, 62, 7, -0.08, 0, Math.PI * 2);
+  ctx.ellipse(footX - 70, footY - 4, 82, 8, -0.08, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
@@ -44,10 +45,15 @@ export function drawKeeper(ctx, timeSeconds, reach, bloomed = false) {
   ctx.beginPath();
   ctx.ellipse(footX, footY - 6, 80, 11, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#8a7a54';
-  ctx.lineWidth = 3;
+  // Woven texture: two faint inner ovals and cross fibres, muted —
+  // the mat is a mat, not a bright gold ring on the floor.
+  ctx.strokeStyle = 'rgba(138,122,84,0.45)';
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.ellipse(footX, footY - 6, 66, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(footX, footY - 6, 52, 5, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(footX, footY - 6, 34, 3.5, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 
@@ -124,9 +130,9 @@ export function drawKeeper(ctx, timeSeconds, reach, bloomed = false) {
   ctx.moveTo(-12, 46);
   ctx.quadraticCurveTo(-24, 48, -30, 58);
   ctx.lineTo(-27, 118);
-  ctx.quadraticCurveTo(0, 124, 27, 118);
-  ctx.lineTo(30, 58);
-  ctx.quadraticCurveTo(24, 48, 12, 46);
+  ctx.quadraticCurveTo(0, 124, 31, 118);
+  ctx.lineTo(34, 58);
+  ctx.quadraticCurveTo(26, 48, 12, 46);
   ctx.closePath();
   ctx.fill();
   // Apron: leaf green, bib from the chest to a curved hem at y 128,
@@ -134,8 +140,8 @@ export function drawKeeper(ctx, timeSeconds, reach, bloomed = false) {
   ctx.fillStyle = PALETTE.keeperCoat;
   ctx.beginPath();
   ctx.moveTo(-24, 58);
-  ctx.lineTo(24, 58);
-  ctx.lineTo(21, 126);
+  ctx.lineTo(28, 58);
+  ctx.lineTo(25, 126);
   ctx.quadraticCurveTo(0, 132, -21, 126);
   ctx.closePath();
   ctx.fill();
@@ -195,10 +201,11 @@ export function drawKeeper(ctx, timeSeconds, reach, bloomed = false) {
     ctx.fill();
     ctx.stroke();
   };
-  // Left arm hangs at her side; right arm raises toward the orchid.
+  // Left arm hangs at her side; right arm already reaches toward
+  // the orchid at rest, and raises further when an item is used.
   const raise = reach * 55;
   drawArm(-1, -38, 120);
-  drawArm(1, 38 + raise * 0.45, 120 - raise);
+  drawArm(1, 58 + raise * 0.3, 100 - raise);
 
   // ---- Gloved hands: proportionate work gloves, not oversized mitts. ----
   // Each glove is 14 wide × 17 tall at the wrist — about the width of
@@ -235,7 +242,7 @@ export function drawKeeper(ctx, timeSeconds, reach, bloomed = false) {
     ctx.stroke();
   };
   drawGlove(-38, 122, -1);
-  drawGlove(38 + raise * 0.45, 122 - raise, 1);
+  drawGlove(58 + raise * 0.3, 102 - raise, 1);
 
   // ---- Neck: short and normal — 10 long, 12 wide. ----
   ctx.fillStyle = PALETTE.keeperSkin;
@@ -244,7 +251,11 @@ export function drawKeeper(ctx, timeSeconds, reach, bloomed = false) {
   ctx.fillStyle = 'rgba(0,0,0,0.18)';
   ctx.fillRect(-6, 36, 12, 4);
 
-  // ---- Head: a round head, built on a centre line. ----
+  // ---- Head: a round head, turned toward the orchid. ----
+  // The whole head group shifts +4 toward the flower, so she looks at
+  // the orchid, not at the camera — a three-quarter turn, not an A-pose.
+  ctx.save();
+  ctx.translate(4, 0);
   // Head centre (0, 20), radius 16. Ears sit at (±16, 22), drawn
   // before the hair so the hair covers their tops.
   ctx.fillStyle = PALETTE.keeperSkin;
@@ -323,6 +334,12 @@ export function drawKeeper(ctx, timeSeconds, reach, bloomed = false) {
   ctx.beginPath();
   ctx.arc(0, 27, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
   ctx.stroke();
+  // Cheek shadow on the side turned away from the orchid.
+  ctx.fillStyle = 'rgba(0,0,0,0.10)';
+  ctx.beginPath();
+  ctx.ellipse(-11, 24, 4, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 
   // A small leaf pin on her apron strap.
   ctx.fillStyle = PALETTE.leafLight;
@@ -338,7 +355,7 @@ export function drawKeeper(ctx, timeSeconds, reach, bloomed = false) {
   ctx.lineWidth = 3;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(0, 20, 16, -Math.PI * 0.45, -Math.PI * 0.05);
+  ctx.arc(4, 20, 16, -Math.PI * 0.45, -Math.PI * 0.05);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(30, 58);
